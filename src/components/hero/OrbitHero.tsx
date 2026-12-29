@@ -3,12 +3,15 @@
 /**
  * RUPVELLE standalone hero — orbit outfit switcher (photo edition).
  *
- * Layout follows the owner's reference: sage-grey stage in a rounded
- * frame, serif headline BEHIND the model, outfit cards travelling a
- * slow elliptical orbit (passing behind and in front with depth,
- * pausing on hover), "Now Wearing" price card top-right and set info
- * bottom-left. All copy, prices and imagery are Rupvelle's own Demo
- * data; the reference brand's text/assets are never copied.
+ * Layout matches the owner's reference hubohu: uniform sage-grey
+ * stage in a rounded frame, big serif headline BEHIND the full-body
+ * model (placeholder poster photos are soft-feathered into the stage
+ * until the owner's transparent cutouts arrive), small outfit cards
+ * travelling a slow elliptical orbit (passing behind and in front
+ * with depth, pausing on hover), borderless "Now Wearing" text
+ * top-right and set info bottom-left. All copy, prices and imagery
+ * are Rupvelle's own Demo data; the reference brand's text/assets
+ * are never copied.
  *
  * Features:
  *  - Category bar (Women / Men / Jewellery / Shoes / Bags) bottom
@@ -49,6 +52,13 @@ import { useShop } from "@/store/shop-context";
 const ORBIT = { cx: 54, cy: 55, rx: 34, ry: 33 };
 const INITIAL_ANGLE = 2.0;
 const ROT_SPEED = 0.16; // rad/s — one revolution ≈ 39s
+
+/** Feathered edges so placeholder poster photos blend into the sage
+ * stage like a transparent cutout (no mask needed once the owner's
+ * transparent PNGs are supplied — they are already transparent). */
+const FEATHER_MASK =
+  "linear-gradient(to right, transparent 0%, black 36%, black 64%, transparent 100%), " +
+  "linear-gradient(to bottom, transparent 0%, black 6%, black 95%, transparent 100%)";
 
 interface Flight {
   key: number;
@@ -111,7 +121,9 @@ function ModelPhoto({ item }: { item: OrbitItem }) {
       priority
       sizes="(max-width: 640px) 80vw, 440px"
       className={
-        item.photoFit === "cover" ? "object-cover object-center" : "object-contain object-bottom"
+        src !== item.photoSrc || item.photoFit === "cover"
+          ? "object-cover object-center"
+          : "object-contain object-bottom"
       }
       onError={() => {
         if (src !== item.posterSrc) setSrc(item.posterSrc);
@@ -146,8 +158,8 @@ function SetCard({
       className={
         "group block overflow-hidden rounded-lg bg-white p-1 shadow-lg transition-shadow " +
         (active
-          ? "shadow-maroon/30 ring-2 ring-maroon"
-          : "shadow-maroon/15 ring-1 ring-black/5 hover:ring-2 hover:ring-gold") +
+          ? "shadow-black/25 ring-2 ring-[#211D1A]"
+          : "shadow-black/10 ring-1 ring-black/5 hover:ring-2 hover:ring-[#211D1A]/40") +
         " " +
         className
       }
@@ -503,21 +515,15 @@ export default function OrbitHero() {
       }}
     >
       <div className="relative mx-3 my-3 h-[calc(100svh-1.5rem)] overflow-hidden rounded-[2rem] border border-black/10 shadow-2xl shadow-maroon/10 sm:mx-5 sm:my-5 sm:h-[calc(100svh-2.5rem)]">
-        {/* backdrop colour cross-fade per item */}
-        <AnimatePresence initial={false}>
-          <motion.div
-            key={itemKey}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.9, ease: "easeInOut" }}
-            className="absolute inset-0 z-0"
-            style={{
-              backgroundImage: `linear-gradient(165deg, ${item.backdrop[0]} 0%, ${item.backdrop[1]} 100%)`,
-            }}
-            aria-hidden="true"
-          />
-        </AnimatePresence>
+        {/* uniform sage-grey stage (reference) */}
+        <div
+          className="absolute inset-0 z-0"
+          style={{
+            backgroundImage:
+              "linear-gradient(180deg, #DFE0D4 0%, #D8DAD0 55%, #D0D2C5 100%)",
+          }}
+          aria-hidden="true"
+        />
 
         {/* back half of the orbit ring */}
         <svg
@@ -534,26 +540,18 @@ export default function OrbitHero() {
             fill="none"
             strokeWidth={1.25}
             vectorEffect="non-scaling-stroke"
-            className="stroke-charcoal/25"
+            className="stroke-[#211D1A]/25"
           />
         </svg>
 
         {/* headline — behind the model */}
         <div
           className={
-            "pointer-events-none absolute inset-x-0 top-0 px-6 pt-10 text-center sm:pt-12 " +
+            "pointer-events-none absolute inset-x-0 top-0 px-6 pt-8 text-center sm:pt-10 " +
             (isDetailCategory ? "z-[15]" : "z-[4]")
           }
         >
-          <motion.p
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-[11px] font-bold uppercase tracking-[0.4em] text-maroon/70"
-          >
-            RUPVELLE · Wear Your Grace
-          </motion.p>
-          <h1 className="font-display mt-3 text-5xl font-medium leading-[1.04] text-maroon sm:text-6xl lg:text-7xl">
+          <h1 className="font-display text-6xl font-medium leading-[0.98] tracking-[-0.01em] text-[#211D1A] sm:text-7xl lg:text-[6.25rem]">
             <motion.span
               className="block"
               initial={{ opacity: 0, y: 26 }}
@@ -563,7 +561,7 @@ export default function OrbitHero() {
               One Grace.
             </motion.span>
             <motion.span
-              className="block italic text-[#9a7b3f]"
+              className="block italic"
               initial={{ opacity: 0, y: 26 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.34, ease: "easeOut" }}
@@ -573,15 +571,25 @@ export default function OrbitHero() {
           </h1>
         </div>
 
-        {/* model photo (arch) + soft floor shadow */}
+        {/* full-body model (feathered into the stage) + floor shadow */}
         <motion.div
           ref={modelRef}
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.25, ease: "easeOut" }}
-          className="absolute bottom-[21rem] left-1/2 z-10 h-[40%] w-[min(72%,300px)] -translate-x-1/2 sm:bottom-0 sm:h-[82%] sm:w-[min(48%,440px)]"
+          className="absolute bottom-[22rem] left-1/2 z-10 h-[40%] w-[min(78%,320px)] -translate-x-1/2 sm:bottom-[2%] sm:h-[88%] sm:w-[min(40%,400px)]"
         >
-          <div className="relative h-full w-full overflow-hidden rounded-t-[999px]">
+          <div
+            className="relative h-full w-full overflow-hidden"
+            style={
+              {
+                WebkitMaskImage: FEATHER_MASK,
+                maskImage: FEATHER_MASK,
+                WebkitMaskComposite: "source-in",
+                maskComposite: "intersect",
+              } as React.CSSProperties
+            }
+          >
             <AnimatePresence initial={false}>
               <motion.div
                 key={itemKey}
@@ -622,7 +630,7 @@ export default function OrbitHero() {
             fill="none"
             strokeWidth={1.25}
             vectorEffect="non-scaling-stroke"
-            className="stroke-charcoal/25"
+            className="stroke-[#211D1A]/25"
           />
         </svg>
 
@@ -641,7 +649,7 @@ export default function OrbitHero() {
               item={it}
               active={i === activeIndex}
               onSelect={(el) => tryOn(i, el)}
-              className="absolute w-20"
+              className="absolute w-[76px]"
               style={orbitStyle(i, items.length, INITIAL_ANGLE)}
               cardRef={(el) => {
                 cardRefs.current[i] = el;
@@ -650,12 +658,12 @@ export default function OrbitHero() {
           ))}
         </motion.div>
 
-        {/* "Now Wearing" card (top-right, desktop) */}
+        {/* "Now Wearing" text (top-right, desktop) */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.5 }}
-          className="absolute right-6 top-6 z-40 hidden w-52 rounded-2xl bg-white/80 p-4 shadow-md shadow-maroon/5 backdrop-blur lg:block"
+          className="absolute right-7 top-7 z-40 hidden w-48 lg:block"
         >
           <motion.div
             key={itemKey}
@@ -663,24 +671,24 @@ export default function OrbitHero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
           >
-            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-charcoal/45">
+            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#211D1A]/55">
               Now Wearing
             </p>
-            <ul className="mt-2.5 space-y-1.5 text-[11px] leading-snug text-charcoal/80">
+            <ul className="mt-2.5 space-y-1.5 text-[12px] leading-snug text-[#211D1A]/80">
               {item.pieces.map((piece) => (
                 <li key={piece.label} className="flex items-baseline justify-between gap-3">
                   <span>{piece.label}</span>
-                  <span className="shrink-0 font-semibold text-maroon">
+                  <span className="shrink-0 font-semibold text-[#211D1A]">
                     {formatBdt(piece.priceBdt)}
                   </span>
                 </li>
               ))}
             </ul>
-            <div className="mt-2.5 flex items-baseline justify-between border-t border-charcoal/10 pt-2 text-[11px]">
-              <span className="font-bold uppercase tracking-[0.18em] text-charcoal/50">
+            <div className="mt-2.5 flex items-baseline justify-between border-t border-[#211D1A]/20 pt-2 text-[12px]">
+              <span className="font-bold uppercase tracking-[0.18em] text-[#211D1A]/55">
                 Set total
               </span>
-              <span className="font-display text-sm font-semibold text-maroon">
+              <span className="font-display text-[15px] font-semibold text-[#211D1A]">
                 {formatBdt(item.price)}
               </span>
             </div>
@@ -700,18 +708,21 @@ export default function OrbitHero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35 }}
           >
-            <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-charcoal/50">
+            <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#211D1A]/50">
               {String(activeIndex + 1).padStart(2, "0")} /{" "}
               {String(items.length).padStart(2, "0")} · {category.label} · Signature Edit
             </p>
-            <p className="font-display mt-1 text-2xl italic text-maroon sm:text-3xl">
+            <p className="font-display mt-1.5 text-[26px] font-medium leading-tight text-[#211D1A] sm:text-[32px]">
               {item.name}
             </p>
-            <p className="mt-1 hidden text-[11px] leading-snug text-charcoal/65 sm:block">
+            <p className="mt-1.5 hidden max-w-[250px] text-[12px] leading-snug text-[#211D1A]/65 sm:block">
               {item.description}
             </p>
-            <p className="mt-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-charcoal/60">
-              {formatBdt(item.price)} · Demo
+            <p className="mt-2 text-sm text-[#211D1A]">
+              <span className="font-bold">{formatBdt(item.price)}</span>
+              <span className="ml-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#211D1A]/50">
+                {item.pieces.length} pieces · Demo
+              </span>
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <button
@@ -723,23 +734,22 @@ export default function OrbitHero() {
                     centerOf(e.currentTarget.getBoundingClientRect()),
                   )
                 }
-                className="inline-flex items-center gap-2 rounded-full bg-charcoal px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-ivory transition hover:bg-maroon"
+                className="inline-flex items-center gap-2 rounded-md bg-[#211D1A] px-5 py-2.5 text-[13px] font-semibold text-white transition hover:bg-black"
               >
-                <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
-                Add to Bag
+                Add to bag
               </button>
               <button
                 type="button"
                 onClick={() => setDetailsOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-charcoal/30 bg-white/60 px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-charcoal backdrop-blur transition hover:border-maroon hover:text-maroon"
+                className="inline-flex items-center gap-1.5 rounded-md px-1.5 py-2.5 text-[13px] font-medium text-[#211D1A]/70 underline decoration-[#211D1A]/30 underline-offset-4 transition hover:text-[#211D1A]"
               >
                 <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
-                View Details
+                View details
               </button>
               <button
                 type="button"
                 onClick={goNext}
-                className="inline-flex items-center gap-1.5 rounded-full border border-charcoal/30 bg-white/60 px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-charcoal backdrop-blur transition hover:border-maroon hover:text-maroon"
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#211D1A]/40 px-4 py-2.5 text-[13px] font-medium text-[#211D1A] transition hover:bg-white/40"
               >
                 Next <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -750,7 +760,7 @@ export default function OrbitHero() {
         {/* category bar — bottom center */}
         <div className="absolute bottom-[7rem] left-1/2 z-40 -translate-x-1/2 sm:bottom-6">
           <div
-            className="flex max-w-[94vw] items-center gap-0.5 overflow-x-auto rounded-full border border-black/10 bg-white/75 p-1 shadow-lg shadow-maroon/10 backdrop-blur [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="flex max-w-[94vw] items-center gap-0.5 overflow-x-auto rounded-full border border-black/5 bg-white/60 p-1 shadow-md shadow-black/5 backdrop-blur [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             role="group"
             aria-label="Choose a category"
           >
@@ -763,8 +773,8 @@ export default function OrbitHero() {
                 className={
                   "whitespace-nowrap rounded-full px-2.5 py-2 text-[10px] font-bold uppercase tracking-[0.12em] transition sm:px-4 sm:text-[11px] sm:tracking-[0.14em] " +
                   (ci === catIndex
-                    ? "bg-maroon text-ivory shadow"
-                    : "text-charcoal/70 hover:text-maroon")
+                    ? "bg-[#211D1A] text-white shadow"
+                    : "text-[#211D1A]/60 hover:text-[#211D1A]")
                 }
               >
                 {c.label}
@@ -791,7 +801,7 @@ export default function OrbitHero() {
                   : { y: 0, rotate: 0 }
               }
               transition={{ duration: 0.5, ease: "easeOut" }}
-              className="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-white/90 text-maroon shadow-xl ring-1 ring-black/10 backdrop-blur"
+              className="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-white/90 text-[#211D1A] shadow-lg ring-1 ring-black/10 backdrop-blur"
             >
               <ShoppingBag className="h-[22px] w-[22px]" aria-hidden="true" />
             </motion.span>
