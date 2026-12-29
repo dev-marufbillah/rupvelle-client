@@ -12,6 +12,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Info, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { DEMO_PRODUCTS, formatBdt } from "@/data/demo-products";
 import { HERO_SET_PRODUCTS } from "@/components/hero/hero-sets";
+import { ORBIT_PRODUCTS } from "@/components/hero/orbit-catalog";
 import { useShop } from "@/store/shop-context";
 
 export default function CartDrawer() {
@@ -83,7 +84,8 @@ export default function CartDrawer() {
                   {cartItems.map((item, index) => {
                     const product =
                       DEMO_PRODUCTS.find((p) => p.id === item.productId) ??
-                      HERO_SET_PRODUCTS.find((p) => p.id === item.productId);
+                      HERO_SET_PRODUCTS.find((p) => p.id === item.productId) ??
+                      ORBIT_PRODUCTS.find((p) => p.id === item.productId);
                     if (!product) return null;
                     return (
                       <li
