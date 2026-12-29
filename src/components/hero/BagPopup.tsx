@@ -1,17 +1,17 @@
 "use client";
 
 /**
- * "Your Bag" popup for the standalone orbit hero (/hero).
- * Centered modal over a blurred backdrop: line items with size and
- * colour, quantity steppers, remove buttons and the BDT subtotal.
- * Checkout stays a Demo notice until the Phase E backend is live —
- * no order is ever created from this state.
+ * "Your bag" popup for the standalone orbit hero (/hero), modelled
+ * on the owner's reference: a cream card centred over the blurred
+ * hero (nothing else visible), a plain item list — name, size ·
+ * colour · qty, BDT price and a small minus-circle per row — then
+ * the Total. Checkout stays a Demo notice until the Phase E backend
+ * is live; no order is ever created from this state.
  */
 
 import { useState } from "react";
-import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
-import { Info, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
+import { Info, Minus, X } from "lucide-react";
 import { DEMO_PRODUCTS, formatBdt } from "@/data/demo-products";
 import type { DemoProduct } from "@/data/demo-products";
 import { HERO_SET_PRODUCTS } from "./hero-sets";
@@ -27,7 +27,7 @@ function findProduct(productId: string): DemoProduct | undefined {
 }
 
 export default function BagPopup() {
-  const { cartOpen, setCartOpen, cartItems, subtotalBdt, updateQty, removeFromCart } = useShop();
+  const { cartOpen, setCartOpen, cartItems, subtotalBdt, updateQty } = useShop();
   const [notice, setNotice] = useState(false);
 
   return (
@@ -41,7 +41,7 @@ export default function BagPopup() {
           role="presentation"
         >
           <div
-            className="absolute inset-0 bg-maroon/50 backdrop-blur-md"
+            className="absolute inset-0 bg-[#2E2115]/35 backdrop-blur-[7px]"
             onClick={() => setCartOpen(false)}
             aria-hidden="true"
           />
@@ -53,26 +53,28 @@ export default function BagPopup() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.98 }}
             transition={{ duration: 0.28, ease: "easeOut" }}
-            className="relative z-10 flex max-h-[88svh] w-full max-w-md flex-col rounded-3xl bg-ivory shadow-2xl"
+            className="relative z-10 flex max-h-[88svh] w-full max-w-[380px] flex-col rounded-[10px] border border-black/10 bg-[#FBF8F1] shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-beige px-6 py-5">
-              <h2 className="font-display text-2xl font-semibold text-maroon">
-                Your Bag <span className="text-base text-gold">(Demo)</span>
+            <div className="flex items-start justify-between px-6 pb-4 pt-5">
+              <h2 className="font-display text-[22px] font-semibold leading-none text-[#33251B]">
+                Your bag
+                <span className="ml-2 align-middle font-sans text-[10px] font-bold uppercase tracking-[0.2em] text-gold">
+                  Demo
+                </span>
               </h2>
               <button
                 type="button"
                 onClick={() => setCartOpen(false)}
                 aria-label="Close bag"
-                className="rounded-full p-2 text-maroon transition hover:bg-beige/70"
+                className="rounded-full p-1 text-[#33251B]/70 transition hover:bg-black/5 hover:text-[#33251B]"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
 
             {cartItems.length === 0 ? (
-              <div className="flex flex-col items-center gap-4 px-8 py-12 text-center">
-                <ShoppingBag className="h-12 w-12 text-beige" aria-hidden="true" />
-                <p className="font-display text-2xl text-maroon">Your bag is empty</p>
+              <div className="flex flex-col items-center gap-3 px-8 pb-10 pt-4 text-center">
+                <p className="font-display text-xl text-[#33251B]">Your bag is empty</p>
                 <p className="max-w-xs text-sm leading-relaxed text-charcoal/60">
                   Tap a card around the model, or press Add to Bag — your picks will
                   appear here.
@@ -80,94 +82,62 @@ export default function BagPopup() {
                 <button
                   type="button"
                   onClick={() => setCartOpen(false)}
-                  className="mt-2 rounded-full bg-maroon px-6 py-3 text-xs font-bold uppercase tracking-[0.18em] text-ivory transition hover:bg-gold hover:text-maroon"
+                  className="mt-3 rounded-full bg-maroon px-6 py-3 text-xs font-bold uppercase tracking-[0.18em] text-ivory transition hover:bg-gold hover:text-maroon"
                 >
                   Continue Shopping
                 </button>
               </div>
             ) : (
               <>
-                <ul className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
+                <ul className="max-h-[46svh] flex-1 divide-y divide-[#E7DECD] overflow-y-auto border-t border-[#E7DECD]">
                   {cartItems.map((item, index) => {
                     const product = findProduct(item.productId);
                     if (!product) return null;
                     return (
                       <li
                         key={item.productId + item.size + item.color}
-                        className="flex gap-4 rounded-2xl border border-beige bg-white p-3"
+                        className="flex items-start justify-between gap-3 px-6 py-4"
                       >
-                        <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-xl bg-beige/50">
-                          <Image
-                            src={product.image}
-                            alt={product.imageAlt}
-                            fill
-                            sizes="64px"
-                            className="object-cover"
-                          />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="font-display truncate text-lg font-semibold text-maroon">
+                        <div className="min-w-0">
+                          <p className="truncate text-[15px] font-semibold text-[#33251B]">
                             {product.name}
                           </p>
-                          <p className="text-xs text-charcoal/60">
-                            {item.size} · {item.color}
+                          <p className="mt-0.5 text-xs text-charcoal/55">
+                            {item.size} · {item.color} · Qty {item.qty}
                           </p>
-                          <div className="mt-2 flex items-center justify-between">
-                            <div className="inline-flex items-center rounded-full border border-beige">
-                              <button
-                                type="button"
-                                aria-label="Decrease quantity"
-                                onClick={() => updateQty(index, item.qty - 1)}
-                                className="px-2.5 py-1 text-maroon"
-                              >
-                                <Minus className="h-3.5 w-3.5" aria-hidden="true" />
-                              </button>
-                              <span className="min-w-7 text-center text-sm font-bold">
-                                {item.qty}
-                              </span>
-                              <button
-                                type="button"
-                                aria-label="Increase quantity"
-                                onClick={() => updateQty(index, item.qty + 1)}
-                                className="px-2.5 py-1 text-maroon"
-                              >
-                                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                              </button>
-                            </div>
-                            <span className="text-sm font-bold text-charcoal">
-                              {formatBdt(product.priceBdt * item.qty)}
-                            </span>
-                          </div>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => removeFromCart(index)}
-                          aria-label={"Remove " + product.name + " from bag"}
-                          className="self-start rounded-full p-1.5 text-charcoal/50 transition hover:bg-beige/70 hover:text-maroon"
-                        >
-                          <Trash2 className="h-4 w-4" aria-hidden="true" />
-                        </button>
+                        <div className="flex shrink-0 items-center gap-2.5">
+                          <span className="text-[15px] font-semibold text-[#33251B]">
+                            {formatBdt(product.priceBdt * item.qty)}
+                          </span>
+                          <button
+                            type="button"
+                            aria-label={"Remove one " + product.name + " from bag"}
+                            onClick={() => updateQty(index, item.qty - 1)}
+                            className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-charcoal/35 text-charcoal/70 transition hover:border-maroon hover:text-maroon"
+                          >
+                            <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
                       </li>
                     );
                   })}
                 </ul>
 
-                <div className="border-t border-beige px-6 py-5">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="font-semibold uppercase tracking-[0.15em] text-charcoal/60">
-                      Subtotal (Demo)
-                    </span>
-                    <span className="text-lg font-bold text-maroon">
+                <div className="border-t border-[#E7DECD] px-6 py-5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[15px] font-medium text-[#33251B]">Total</span>
+                    <span className="text-[15px] font-bold text-[#33251B]">
                       {formatBdt(subtotalBdt)}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-charcoal/50">
-                    Delivery charge Checkout-এ যোগ হবে (Backend চালু হলে)।
+                  <p className="mt-1.5 text-[11px] text-charcoal/45">
+                    Delivery charge checkout-এ যোগ হবে (Demo)।
                   </p>
                   <button
                     type="button"
                     onClick={() => setNotice(true)}
-                    className="mt-4 w-full rounded-full bg-maroon py-4 text-sm font-bold uppercase tracking-[0.18em] text-ivory transition hover:bg-gold hover:text-maroon"
+                    className="mt-4 w-full rounded-full bg-maroon py-3.5 text-xs font-bold uppercase tracking-[0.18em] text-ivory transition hover:bg-gold hover:text-maroon"
                   >
                     Checkout
                   </button>

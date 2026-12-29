@@ -387,7 +387,7 @@ const bagsItems: OrbitItem[] = [
     pieces: [{ label: "Gold-frame evening clutch", priceBdt: 2950 }],
     photoSrc: "/images/models/model-bags-2.png",
     photoAlt: "Gold-frame evening clutch being carried",
-    posterSrc: "/images/cocktail-poster.jpg",
+    posterSrc: "/images/bags-clutch.jpg",
     photoFit: "cover",
     backdrop: ["#F6DFDA", "#EBC6C0"],
     dot: "#8E2A3C",
@@ -409,7 +409,7 @@ const bagsItems: OrbitItem[] = [
     pieces: [{ label: "Everyday crossbody bag", priceBdt: 3350 }],
     photoSrc: "/images/models/model-bags-3.png",
     photoAlt: "Tan crossbody bag being worn",
-    posterSrc: "/images/summer-poster.jpg",
+    posterSrc: "/images/bags-crossbody.jpg",
     photoFit: "cover",
     backdrop: ["#E3EDDA", "#CBDFC0"],
     dot: "#7BA05B",
@@ -461,6 +461,7 @@ export const ORBIT_PRODUCTS: DemoProduct[] = ORBIT_CATEGORIES.flatMap((c) =>
  * "PANJABI", "NECKLACE") — always fits the small card. */
 export function orbitItemShortLabel(item: OrbitItem): string {
   const clean = item.name.replace(/^The /, "").replace(/ Set$/, "");
+  if (/crossbody/i.test(clean)) return "CROSSBODY";
   const words = clean.split(/\s+/);
   return (words[words.length - 1] ?? clean).toUpperCase();
 }

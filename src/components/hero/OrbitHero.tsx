@@ -19,9 +19,10 @@
  *  - "View details" zoom modal: fabric-level zoom on the outfit (or
  *    neck/ear/hand for jewellery) with size, colour and price.
  *  - 3D-style paper shopping bag (bottom right) with Rupvelle logo
- *    and live count; Add to Bag flies the item in, the bag bounces
- *    and a toast with a Checkout shortcut appears.
- *  - Bag opens the "Your Bag" popup (BagPopup) over a blurred bg.
+ *    and live count. Add to Bag opens a FULL-SCREEN bag moment: a
+ *    large Rupvelle bag appears centre-screen, the item flies in an
+ *    arc into its mouth and the bag bounces — then the reference
+ *    style "Your bag" card opens over the blurred hero (BagPopup).
  *
  * Model photos: owner-supplied transparent PNGs
  * (/images/models/model-*.png) take over automatically; until then
@@ -32,13 +33,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Check, ShoppingBag, X, ZoomIn } from "lucide-react";
+import { ArrowRight, ShoppingBag, X, ZoomIn } from "lucide-react";
 import {
   ORBIT_CATEGORIES,
   orbitItemDemoProduct,
   orbitItemShortLabel,
 } from "./orbit-catalog";
 import type { OrbitItem } from "./orbit-catalog";
+import BagIntro from "./BagIntro";
 import { formatBdt } from "@/data/demo-products";
 import { useShop } from "@/store/shop-context";
 
@@ -225,7 +227,7 @@ function DetailsModal({
   categoryLabel: string;
   item: OrbitItem;
   onClose: () => void;
-  onAdd: (size: string, color: string) => void;
+  onAdd: (size: string, color: string, fromEl: HTMLElement) => void;
 }) {
   const [size, setSize] = useState<string>(
     item.sizes.includes("M") ? "M" : (item.sizes[0] ?? "Free Size"),
@@ -367,7 +369,7 @@ function DetailsModal({
 
           <button
             type="button"
-            onClick={() => onAdd(size, color)}
+            onClick={(e) => onAdd(size, color, e.currentTarget)}
             className="mt-auto inline-flex w-full items-center justify-center gap-2 rounded-full bg-charcoal py-3.5 text-xs font-bold uppercase tracking-[0.18em] text-ivory transition hover:bg-maroon"
           >
             <ShoppingBag className="h-4 w-4" aria-hidden="true" />
@@ -385,7 +387,12 @@ export default function OrbitHero() {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [flight, setFlight] = useState<Flight | null>(null);
   const [bagBounce, setBagBounce] = useState(0);
-  const [bagToast, setBagToast] = useState(false);
+  const [bagIntro, setBagIntro] = useState<{
+    key: number;
+    src: string;
+    name: string;
+    from: { x: number; y: number };
+  } | null>(null);
   const prefersReduced = useReducedMotion();
   const { addToCart, setCartOpen, cartCount } = useShop();
 
@@ -398,7 +405,6 @@ export default function OrbitHero() {
   const flightSeq = useRef(0);
   const pendingIndexRef = useRef<number | null>(null);
   const itemsCountRef = useRef(ORBIT_CATEGORIES[0]?.items.length ?? 5);
-  const toastTimer = useRef<number | null>(null);
 
   const category = ORBIT_CATEGORIES[catIndex] ?? ORBIT_CATEGORIES[0];
   const items = category.items;
@@ -438,19 +444,6 @@ export default function OrbitHero() {
     return () => cancelAnimationFrame(raf);
   }, [prefersReduced]);
 
-  /* Cleanup toast timer */
-  useEffect(() => {
-    return () => {
-      if (toastTimer.current) window.clearTimeout(toastTimer.current);
-    };
-  }, []);
-
-  const showBagToast = useCallback(() => {
-    setBagToast(true);
-    if (toastTimer.current) window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setBagToast(false), 5200);
-  }, []);
-
   const startFlight = useCallback(
     (
       fromEl: HTMLElement,
@@ -480,14 +473,13 @@ export default function OrbitHero() {
     flyingRef.current = false;
     if (dest === "bag") {
       setBagBounce((b) => b + 1);
-      showBagToast();
       return;
     }
     if (pendingIndexRef.current !== null) {
       setActiveIndex(pendingIndexRef.current);
       pendingIndexRef.current = null;
     }
-  }, [flight?.dest, showBagToast]);
+  }, [flight?.dest]);
 
   /** Card click → thumbnail flies to the model → outfit crossfades. */
   const tryOn = useCallback(
@@ -516,25 +508,31 @@ export default function OrbitHero() {
       setCatIndex(ci);
       setActiveIndex(0);
       setDetailsOpen(false);
-      setBagToast(false);
     },
     [catIndex],
   );
 
-  /** Add to bag: fly the item into the bag, then bounce + toast. */
+  /**
+   * Add to bag: opens the full-screen bag moment — the item flies
+   * into the big Rupvelle bag from `fromPoint` (captured from the
+   * clicked button before any modal unmounts), then BagIntro calls
+   * handleBagIntroDone to open the "Your bag" card.
+   */
   const addCurrentToBag = useCallback(
-    (size: string, color: string, fromEl: HTMLElement | null) => {
+    (size: string, color: string, fromPoint: { x: number; y: number } | null) => {
       addToCart(orbitItemDemoProduct(category, item), size, color, 1);
-      const bagEl = bagRef.current;
-      if (fromEl && bagEl && !flyingRef.current) {
-        startFlight(fromEl, bagEl, item.posterSrc, "bag");
-      } else {
-        setBagBounce((b) => b + 1);
-        showBagToast();
-      }
+      const fallback = { x: window.innerWidth * 0.18, y: window.innerHeight * 0.82 };
+      const from = fromPoint && fromPoint.x > 0 && fromPoint.y > 0 ? fromPoint : fallback;
+      setBagIntro({ key: Date.now(), src: item.posterSrc, name: item.name, from });
     },
-    [addToCart, category, item, showBagToast, startFlight],
+    [addToCart, category, item],
   );
+
+  const handleBagIntroDone = useCallback(() => {
+    setBagIntro(null);
+    setBagBounce((b) => b + 1);
+    setCartOpen(true);
+  }, [setCartOpen]);
 
   return (
     <section
@@ -760,7 +758,13 @@ export default function OrbitHero() {
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={(e) => addCurrentToBag("M", item.colorName, e.currentTarget)}
+                onClick={(e) =>
+                  addCurrentToBag(
+                    "M",
+                    item.colorName,
+                    centerOf(e.currentTarget.getBoundingClientRect()),
+                  )
+                }
                 className="inline-flex items-center gap-2 rounded-full bg-charcoal px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-ivory transition hover:bg-maroon"
               >
                 <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
@@ -811,48 +815,6 @@ export default function OrbitHero() {
           </div>
         </div>
 
-        {/* paper shopping bag — bottom right */}
-        <div className="absolute bottom-[17.5rem] right-4 z-40 sm:bottom-36 sm:right-7">
-          <AnimatePresence>
-            {bagToast && (
-              <motion.div
-                key="bag-toast"
-                initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 6, scale: 0.97 }}
-                transition={{ duration: 0.25 }}
-                className="mb-3 w-[220px] max-w-[72vw] rounded-2xl border border-beige bg-white/95 p-3 shadow-2xl backdrop-blur"
-              >
-                <div className="flex items-start gap-2">
-                  <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-maroon text-ivory">
-                    <Check className="h-3 w-3" aria-hidden="true" />
-                  </span>
-                  <p className="text-xs leading-snug text-charcoal/80">
-                    {item.name} bag-এ যোগ হয়েছে (Demo)
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setBagToast(false)}
-                    aria-label="Dismiss"
-                    className="ml-auto shrink-0 rounded-full p-0.5 text-charcoal/40 hover:text-maroon"
-                  >
-                    <X className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setBagToast(false);
-                    setCartOpen(true);
-                  }}
-                  className="mt-2.5 w-full rounded-full bg-maroon py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-ivory transition hover:bg-gold hover:text-maroon"
-                >
-                  Checkout
-                </button>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
         <button
           ref={bagRef}
           type="button"
@@ -939,12 +901,24 @@ export default function OrbitHero() {
             categoryLabel={category.label}
             item={item}
             onClose={() => setDetailsOpen(false)}
-            onAdd={(size, color) => {
+            onAdd={(size, color, fromEl) => {
+              const from = centerOf(fromEl.getBoundingClientRect());
               setDetailsOpen(false);
-              window.setTimeout(() => {
-                addCurrentToBag(size, color, modelRef.current);
-              }, 60);
+              window.setTimeout(() => addCurrentToBag(size, color, from), 140);
             }}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* full-screen bag moment: item flies into the big Rupvelle bag */}
+      <AnimatePresence>
+        {bagIntro && (
+          <BagIntro
+            key={bagIntro.key}
+            imageSrc={bagIntro.src}
+            itemName={bagIntro.name}
+            from={bagIntro.from}
+            onDone={handleBagIntroDone}
           />
         )}
       </AnimatePresence>
