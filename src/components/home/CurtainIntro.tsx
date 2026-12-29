@@ -30,11 +30,16 @@ export default function CurtainIntro({
 }) {
   const prefersReduced = useReducedMotion();
   const [phase, setPhase] = useState<"hold" | "reveal" | "gone">("hold");
-  const [decided, setDecided] = useState(false);
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
+  const timersRef = useRef<number[]>([]);
 
-  /* Decide before first paint: returning visitors skip the curtain. */
+  /*
+   * The curtain is rendered on the server too, so the very first
+   * paint is fully covered — no product can flash through before
+   * hydration. Returning visitors (seen this session) skip it in a
+   * layout effect, i.e. before paint.
+   */
   useLayoutEffect(() => {
     let seen = false;
     try {
@@ -46,40 +51,63 @@ export default function CurtainIntro({
       onRevealStart();
       setPhase("gone");
     }
-    setDecided(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const timers = timersRef.current;
+    return () => timers.forEach((t) => window.clearTimeout(t));
   }, []);
 
   const startReveal = useCallback(() => {
     if (phaseRef.current !== "hold") return;
+    window.scrollTo(0, 0);
     setPhase("reveal");
-    onRevealStart();
     try {
       window.sessionStorage.setItem(SEEN_KEY, "1");
     } catch {
       /* private mode — curtain simply shows again next load */
     }
-    window.setTimeout(() => setPhase("gone"), prefersReduced ? 350 : 950);
+    // Sequence is strict: the curtain finishes moving away first;
+    // in the same beat it leaves the screen, the homepage appears.
+    const revealDelay = prefersReduced ? 410 : 820;
+    timersRef.current.push(
+      window.setTimeout(() => {
+        onRevealStart();
+        setPhase("gone");
+      }, revealDelay),
+    );
   }, [onRevealStart, prefersReduced]);
 
-  /* Hold, then reveal. Scroll is locked while the curtain is up. */
+  /* Hold, then reveal. Scroll stays locked until the curtain is gone. */
   useEffect(() => {
-    if (!decided || phase === "gone") return undefined;
-    if (phase !== "hold") return undefined;
-    const prevOverflow = document.body.style.overflow;
+    if (phase === "gone") return undefined;
+    const root = document.documentElement;
+    const prevRootOverflow = root.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    root.style.overflow = "hidden";
     document.body.style.overflow = "hidden";
     window.scrollTo(0, 0);
-    const t = window.setTimeout(startReveal, prefersReduced ? 450 : 2000);
+    const t =
+      phase === "hold"
+        ? window.setTimeout(startReveal, prefersReduced ? 450 : 2000)
+        : undefined;
     return () => {
-      window.clearTimeout(t);
-      document.body.style.overflow = prevOverflow;
+      if (t) window.clearTimeout(t);
+      root.style.overflow = prevRootOverflow;
+      document.body.style.overflow = prevBodyOverflow;
     };
-  }, [decided, phase, prefersReduced, startReveal]);
+  }, [phase, prefersReduced, startReveal]);
 
-  if (!decided || phase === "gone") return null;
+  if (phase === "gone") return null;
 
   return (
+    <>
+      <noscript>
+        <style>{`[data-rupvelle-curtain]{display:none!important}`}</style>
+      </noscript>
     <motion.div
+      data-rupvelle-curtain="true"
       role="button"
       tabIndex={0}
       aria-label="RUPVELLE — tap to enter"
@@ -91,7 +119,9 @@ export default function CurtainIntro({
       initial={false}
       animate={
         phase === "reveal"
-          ? { scale: prefersReduced ? 1 : 2.7, opacity: 0, filter: "blur(16px)" }
+          ? prefersReduced
+            ? { scale: 1, opacity: 0, filter: "blur(0px)" }
+            : { scale: 2.7, opacity: 1, filter: "blur(16px)" }
           : { scale: 1, opacity: 1, filter: "blur(0px)" }
       }
       transition={
@@ -130,5 +160,6 @@ export default function CurtainIntro({
         </motion.p>
       </div>
     </motion.div>
+    </>
   );
 }

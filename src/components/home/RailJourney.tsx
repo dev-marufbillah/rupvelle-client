@@ -373,6 +373,7 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
       {/* intro zoom wrapper (camera pulls back from the curtain) */}
       <motion.div
         className="absolute inset-0"
+        style={{ visibility: introZoom ? "hidden" : "visible" }}
         initial={false}
         animate={{ scale: introZoom ? 1.45 : 1 }}
         transition={{ duration: 1.5, ease: [0.22, 1, 0.36, 1] }}
