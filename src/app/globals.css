@@ -10,6 +10,18 @@
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+  ::selection {
+    background-color: var(--color-maroon);
+    color: var(--color-ivory);
+  }
   body {
     font-family: var(--font-manrope), ui-sans-system, system-ui, sans-serif;
     background-color: var(--color-ivory);
