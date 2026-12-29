@@ -18,10 +18,11 @@
  *    sweep) to the look wearing it. No flat cut-out pasted on body.
  *  - "View details" zoom modal: fabric-level zoom on the outfit (or
  *    neck/ear/hand for jewellery) with size, colour and price.
- *  - 3D-style paper shopping bag (bottom right) with Rupvelle logo
- *    and live count. Add to Bag opens a FULL-SCREEN bag moment: a
- *    large Rupvelle bag appears centre-screen, the item flies in an
- *    arc into its mouth and the bag bounces — then the reference
+ *  - A small bag ICON (bottom right, live count badge) reopens the
+ *    bag at any time — no permanent bag sits on the hero. Add to
+ *    Bag opens a FULL-SCREEN bag moment: a large realistic Rupvelle
+ *    paper bag appears centre-screen, the item flies in an arc into
+ *    its mouth, the bag bounces and hides — then the reference
  *    style "Your bag" card opens over the blurred hero (BagPopup).
  *
  * Model photos: owner-supplied transparent PNGs
@@ -171,49 +172,6 @@ function SetCard({
         </span>
       </span>
     </button>
-  );
-}
-
-/** Stylised 3D paper shopping bag with the Rupvelle logo. */
-function PaperBag() {
-  return (
-    <svg viewBox="0 0 100 112" className="h-full w-full drop-shadow-xl" aria-hidden="true">
-      {/* handles */}
-      <path d="M36 26 C36 7, 64 7, 64 26" fill="none" stroke="#4A1428" strokeWidth="3.5" strokeLinecap="round" />
-      <path d="M42 26 C42 13, 58 13, 58 26" fill="none" stroke="#C6A15B" strokeWidth="2.2" strokeLinecap="round" />
-      {/* back rim */}
-      <polygon points="22,14 78,14 82,24 18,24" fill="#CBB99B" />
-      {/* side face */}
-      <polygon points="82,24 91,33 93,98 84,104" fill="#D8C9AC" />
-      {/* front face */}
-      <polygon points="18,24 82,24 84,104 16,104" fill="#F6F0E1" stroke="rgba(74,20,40,0.08)" />
-      {/* top fold line */}
-      <line x1="18" y1="24" x2="82" y2="24" stroke="rgba(74,20,40,0.14)" strokeWidth="1.2" />
-      {/* logo */}
-      <text
-        x="50"
-        y="66"
-        textAnchor="middle"
-        fill="#4A1428"
-        fontSize="10.5"
-        fontWeight="600"
-        letterSpacing="2.5"
-        style={{ fontFamily: "var(--font-cormorant), serif" }}
-      >
-        RUPVELLE
-      </text>
-      <text
-        x="50"
-        y="79"
-        textAnchor="middle"
-        fill="#9A7B3F"
-        fontSize="5"
-        letterSpacing="2.2"
-        style={{ fontFamily: "var(--font-manrope), sans-serif" }}
-      >
-        WEAR YOUR GRACE
-      </text>
-    </svg>
   );
 }
 
@@ -815,40 +773,43 @@ export default function OrbitHero() {
           </div>
         </div>
 
+        {/* bag icon — bottom right (reopens Your Bag any time) */}
         <button
           ref={bagRef}
           type="button"
           onClick={() => setCartOpen(true)}
           aria-label={"Shopping bag, " + cartCount + " items"}
-          className="absolute bottom-[11.5rem] right-4 z-40 h-[84px] w-[76px] sm:bottom-6 sm:right-7 sm:h-[104px] sm:w-[96px]"
+          className="absolute bottom-[11.5rem] right-4 z-40 sm:bottom-6 sm:right-7"
         >
-          <motion.div
-            key={bagBounce}
-            initial={false}
-            animate={
-              bagBounce > 0
-                ? { y: [0, -12, 0, -5, 0], rotate: [0, -3, 0, 2, 0] }
-                : { y: 0, rotate: 0 }
-            }
-            transition={{ duration: 0.55, ease: "easeOut" }}
-            className="h-full w-full"
-          >
-            <PaperBag />
-          </motion.div>
-          <AnimatePresence>
-            {cartCount > 0 && (
-              <motion.span
-                key={cartCount}
-                initial={{ scale: 0.4 }}
-                animate={{ scale: 1 }}
-                exit={{ scale: 0 }}
-                transition={{ type: "spring", stiffness: 500, damping: 18 }}
-                className="absolute -right-1.5 -top-1.5 inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-gold px-1 text-[11px] font-extrabold text-maroon shadow"
-              >
-                {cartCount}
-              </motion.span>
-            )}
-          </AnimatePresence>
+          <span className="relative block">
+            <motion.span
+              key={bagBounce}
+              initial={false}
+              animate={
+                bagBounce > 0
+                  ? { y: [0, -8, 0, -3, 0], rotate: [0, -6, 0, 4, 0] }
+                  : { y: 0, rotate: 0 }
+              }
+              transition={{ duration: 0.5, ease: "easeOut" }}
+              className="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-white/90 text-maroon shadow-xl ring-1 ring-black/10 backdrop-blur"
+            >
+              <ShoppingBag className="h-[22px] w-[22px]" aria-hidden="true" />
+            </motion.span>
+            <AnimatePresence>
+              {cartCount > 0 && (
+                <motion.span
+                  key={cartCount}
+                  initial={{ scale: 0.4 }}
+                  animate={{ scale: 1 }}
+                  exit={{ scale: 0 }}
+                  transition={{ type: "spring", stiffness: 500, damping: 18 }}
+                  className="absolute -right-1 -top-1 inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-gold px-1 text-[11px] font-extrabold text-maroon shadow"
+                >
+                  {cartCount}
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </span>
         </button>
 
         {/* mobile: swipe row of cards below the model */}
