@@ -39,6 +39,11 @@ interface ShopContextValue {
   subtotalBdt: number;
   cartOpen: boolean;
   toast: string | null;
+  /** Rail hero category: "signature" (video garments) or an orbit category id. */
+  heroCategoryId: string;
+  /** Pending "open this in the hero" request from below-hero sections. */
+  heroFocus: { categoryId: string; productId: string | null; nonce: number } | null;
+  openInHero: (categoryId: string, productId?: string) => void;
   setCartOpen: (open: boolean) => void;
   addToCart: (product: DemoProduct, size: string, color: string, qty?: number) => void;
   updateQty: (index: number, qty: number) => void;
@@ -65,6 +70,17 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
+  const [heroCategoryId, setHeroCategoryId] = useState("signature");
+  const [heroFocus, setHeroFocus] = useState<{
+    categoryId: string;
+    productId: string | null;
+    nonce: number;
+  } | null>(null);
+
+  const openInHero = useCallback((categoryId: string, productId?: string) => {
+    setHeroCategoryId(categoryId);
+    setHeroFocus({ categoryId, productId: productId ?? null, nonce: Date.now() });
+  }, []);
   const [toast, setToast] = useState<string | null>(null);
 
   // Load persisted demo state after mount (avoids hydration mismatch).
@@ -163,6 +179,9 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     cartCount,
     subtotalBdt,
     cartOpen,
+    heroCategoryId,
+    heroFocus,
+    openInHero,
     toast,
     setCartOpen,
     addToCart,

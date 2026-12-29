@@ -1,31 +1,37 @@
 "use client";
 
 /**
- * The hanging-rail journey — rebuilt hubohu from the reference
- * video: one continuous brass rail with empty garments hanging on
- * wooden hangers against the deep-green botanical wall. Scrolling
- * drives the camera along the rail (GSAP ScrollTrigger pin+scrub):
- * the featured garment centres, its giant word (DRESS / SKIRT /
- * SHIRT…) sits behind it, colour swatches recolour the garment,
- * size pills + the wide maroon "Add to bag" pill sit at the bottom —
- * and Add flies the garment into the maroon RUPVELLE bag rising
- * from the bottom centre (bounce + count badge), like the video.
+ * The hanging-rail journey hero.
+ *
+ * Default view ("signature") is the reference video exactly:
+ * empty garments on wooden hangers along one brass rail against
+ * the deep-green botanical wall, camera travelling the rail as
+ * the visitor scrolls (GSAP pin+scrub), giant word behind the
+ * featured garment, colourway swatches that recolour it, size
+ * pills, wide maroon "Add to bag" pill — and the garment flying
+ * into the maroon RUPVELLE bag rising from the bottom centre.
+ *
+ * Category mode: clicking a category/product below the hero swaps
+ * the rail to that category's products (poster cards hang on the
+ * same rail, same camera journey, same bag-pop flow).
  *
  * Reduced-motion: native horizontal snap-scroll, no pinning.
  */
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import {
-  AnimatePresence,
-  motion,
-  useReducedMotion,
-} from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ChevronLeft, ChevronRight, ShoppingBag } from "lucide-react";
 import { RAIL_STOPS, railGarmentSrc } from "@/data/rail-stops";
 import { formatBdt } from "@/data/demo-products";
+import type { DemoProduct } from "@/data/demo-products";
+import {
+  ORBIT_CATEGORIES,
+  orbitItemDemoProduct,
+  orbitItemShortLabel,
+} from "@/components/hero/orbit-catalog";
 import { useShop } from "@/store/shop-context";
 
 /** Garment cutout aspect ratios (width / height) for stable layout. */
@@ -38,10 +44,6 @@ const GARMENT_ASPECT: Record<string, number> = {
   top: 720 / 1177,
 };
 
-function centerOf(rect: DOMRect) {
-  return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-}
-
 /** Per-garment hanger widths (fraction of garment width). */
 const HANGER_W: Record<string, number> = {
   dress: 0.96,
@@ -51,6 +53,60 @@ const HANGER_W: Record<string, number> = {
   slip: 0.86,
   top: 0.94,
 };
+
+interface HeroStop {
+  key: string;
+  word: string;
+  name: string;
+  descriptor: string;
+  price: number;
+  sizes: string[];
+  colors: { name: string; hex: string }[];
+  product: DemoProduct;
+  kind: "garment" | "poster";
+  garment?: string;
+  image?: string;
+  alt: string;
+  categoryLabel?: string;
+}
+
+function stopsForCategory(categoryId: string): HeroStop[] {
+  if (categoryId === "signature") {
+    return RAIL_STOPS.map((s) => ({
+      key: s.product.id,
+      word: s.word,
+      name: s.product.name,
+      descriptor: s.descriptor,
+      price: s.product.priceBdt,
+      sizes: s.product.sizes,
+      colors: s.product.colors,
+      product: s.product,
+      kind: "garment" as const,
+      garment: s.garment,
+      alt: s.product.imageAlt,
+    }));
+  }
+  const category = ORBIT_CATEGORIES.find((c) => c.id === categoryId);
+  if (!category) return stopsForCategory("signature");
+  return category.items.map((item) => ({
+    key: "orbit-" + category.id + "-" + item.id,
+    word: orbitItemShortLabel(item),
+    name: item.name,
+    descriptor: item.description,
+    price: item.price,
+    sizes: item.sizes,
+    colors: item.colors,
+    product: orbitItemDemoProduct(category, item),
+    kind: "poster" as const,
+    image: item.posterSrc,
+    alt: item.photoAlt,
+    categoryLabel: category.label,
+  }));
+}
+
+function centerOf(rect: DOMRect) {
+  return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+}
 
 /** Wooden hanger with metal hook, drawn behind the garment. */
 function HangerSvg({
@@ -224,7 +280,8 @@ function BagPop({
 }
 
 export default function RailJourney({ introZoom = false }: { introZoom?: boolean }) {
-  const { addToCart, cartCount, setCartOpen } = useShop();
+  const { addToCart, cartCount, setCartOpen, heroCategoryId, heroFocus, openInHero } =
+    useShop();
   const prefersReduced = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
@@ -234,16 +291,20 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
   const centersRef = useRef<number[]>([]);
   const xsRef = useRef<number[]>([]);
   const garmentEls = useRef(new Map<string, HTMLDivElement>());
+  const handledNonceRef = useRef<number>(0);
 
+  const stops = useMemo(() => stopsForCategory(heroCategoryId), [heroCategoryId]);
   const [active, setActive] = useState(0);
   const [size, setSize] = useState("M");
   const [colorByStop, setColorByStop] = useState<Record<string, number>>({});
   const [bagPop, setBagPop] = useState<{ key: number; from: { x: number; y: number }; img: string } | null>(null);
 
-  const stop = RAIL_STOPS[active] ?? RAIL_STOPS[0];
-  const colorIdx = colorByStop[stop.id] ?? 0;
+  const stop = stops[active] ?? stops[0];
+  const colorIdx = colorByStop[stop.key] ?? 0;
   const activeRef = useRef(active);
   activeRef.current = active;
+  const stopsCountRef = useRef(stops.length);
+  stopsCountRef.current = stops.length;
 
   const measure = useCallback(() => {
     const track = trackRef.current;
@@ -255,14 +316,12 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
   }, []);
 
   const syncFromProgress = useCallback((progress: number) => {
-    const idx = Math.min(
-      RAIL_STOPS.length - 1,
-      Math.max(0, Math.round(progress * (RAIL_STOPS.length - 1))),
-    );
+    const n = stopsCountRef.current;
+    const idx = Math.min(n - 1, Math.max(0, Math.round(progress * (n - 1))));
     if (idx !== activeRef.current) setActive(idx);
   }, []);
 
-  /* Camera journey: pin + scrub along the rail (desktop & mobile). */
+  /* Camera journey: pin + scrub along the rail (rebuilt per category). */
   useEffect(() => {
     if (prefersReduced) return undefined;
     gsap.registerPlugin(ScrollTrigger);
@@ -280,7 +339,7 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
         scrollTrigger: {
           trigger: section,
           start: "top top",
-          end: () => "+=" + (RAIL_STOPS.length - 1) * window.innerHeight * 0.85,
+          end: () => "+=" + Math.max(1, stopsCountRef.current - 1) * window.innerHeight * 0.85,
           scrub: 1,
           pin: true,
           anticipatePin: 1,
@@ -291,24 +350,67 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
       },
     );
     stRef.current = tween.scrollTrigger ?? null;
+    const raf = window.requestAnimationFrame(() => ScrollTrigger.refresh());
     const onResize = () => ScrollTrigger.refresh();
     window.addEventListener("resize", onResize);
     return () => {
+      window.cancelAnimationFrame(raf);
       window.removeEventListener("resize", onResize);
       tween.scrollTrigger?.kill();
       tween.kill();
       stRef.current = null;
     };
-  }, [prefersReduced, measure, syncFromProgress]);
+  }, [heroCategoryId, prefersReduced, measure, syncFromProgress]);
 
-  /* Reset size to M when the featured garment changes. */
+  /* Reset featured index + size when the category changes. */
   useEffect(() => {
+    setActive(0);
     setSize("M");
-  }, [active]);
+    setBagPop(null);
+  }, [heroCategoryId]);
+
+  /* External "open in hero" requests from sections below. */
+  useEffect(() => {
+    if (!heroFocus || heroFocus.nonce === handledNonceRef.current) return;
+    handledNonceRef.current = heroFocus.nonce;
+    const targetStops = stopsForCategory(heroFocus.categoryId);
+    const found = heroFocus.productId
+      ? targetStops.findIndex((s) => s.key === heroFocus.productId)
+      : 0;
+    const i = found >= 0 ? found : 0;
+    const raf = window.requestAnimationFrame(() =>
+      window.requestAnimationFrame(() => {
+        measure();
+        if (prefersReduced) {
+          setActive(i);
+          const wrap = scrollWrapRef.current;
+          const c = centersRef.current[i];
+          if (wrap && c !== undefined) {
+            wrap.scrollTo({ left: c - wrap.clientWidth / 2, behavior: "auto" });
+          }
+          window.scrollTo({ top: 0, behavior: "auto" });
+          return;
+        }
+        ScrollTrigger.refresh();
+        const st = stRef.current;
+        if (st && targetStops.length > 1) {
+          const y =
+            st.start +
+            (i / (targetStops.length - 1)) * (st.end - st.start);
+          window.scrollTo({ top: y, behavior: "auto" });
+        } else {
+          window.scrollTo({ top: 0, behavior: "auto" });
+        }
+        setActive(i);
+      }),
+    );
+    return () => window.cancelAnimationFrame(raf);
+  }, [heroFocus, prefersReduced, measure]);
 
   const goTo = useCallback(
     (index: number) => {
-      const i = Math.min(RAIL_STOPS.length - 1, Math.max(0, index));
+      const n = stopsCountRef.current;
+      const i = Math.min(n - 1, Math.max(0, index));
       if (prefersReduced) {
         const wrap = scrollWrapRef.current;
         const c = centersRef.current[i];
@@ -319,8 +421,8 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
         return;
       }
       const st = stRef.current;
-      if (st) {
-        const y = st.start + (i / (RAIL_STOPS.length - 1)) * (st.end - st.start);
+      if (st && n > 1) {
+        const y = st.start + (i / (n - 1)) * (st.end - st.start);
         window.scrollTo({ top: y, behavior: "smooth" });
       }
     },
@@ -329,16 +431,19 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
 
   const handleAdd = () => {
     if (bagPop) return;
-    const el = garmentEls.current.get(stop.id);
+    const el = garmentEls.current.get(stop.key);
     const from = el
       ? centerOf(el.getBoundingClientRect())
       : { x: window.innerWidth / 2, y: window.innerHeight * 0.4 };
-    const color = stop.product.colors[colorIdx] ?? stop.product.colors[0];
+    const color = stop.colors[colorIdx] ?? stop.colors[0];
     addToCart(stop.product, size, color.name, 1);
     setBagPop({
       key: Date.now(),
       from,
-      img: railGarmentSrc(stop.garment, colorIdx),
+      img:
+        stop.kind === "garment" && stop.garment
+          ? railGarmentSrc(stop.garment, colorIdx)
+          : (stop.image ?? stop.product.image),
     });
   };
 
@@ -362,12 +467,17 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
 
   useEffect(() => {
     if (prefersReduced) measure();
-  }, [prefersReduced, measure]);
+  }, [prefersReduced, measure, heroCategoryId]);
+
+  const hangerWidth = (s: HeroStop) =>
+    s.kind === "garment" && s.garment
+      ? `${(HANGER_W[s.garment] ?? 1) * 100}%`
+      : "104%";
 
   return (
     <section
       ref={sectionRef}
-      aria-label={"RUPVELLE hanging rail — " + stop.product.name}
+      aria-label={"RUPVELLE hanging rail — " + stop.name}
       className="relative h-svh overflow-hidden bg-[#0B2E21] text-[#F7F3EA] [--stopw:min(86vw,560px)] sm:[--stopw:min(56vw,640px)]"
     >
       {/* intro zoom wrapper (camera pulls back from the curtain) */}
@@ -400,7 +510,7 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
           >
             <AnimatePresence mode="wait" initial={false}>
               <motion.span
-                key={stop.word}
+                key={stop.word + "-" + heroCategoryId}
                 initial={{ opacity: 0, x: 60 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -60 }}
@@ -437,11 +547,11 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
                 paddingRight: "max(0px, calc((100vw - var(--stopw)) / 2))",
               }}
             >
-              {RAIL_STOPS.map((s, i) => (
+              {stops.map((s, i) => (
                 <div
-                  key={s.id}
+                  key={s.key}
                   data-stop
-                  className="relative flex h-full shrink-0 justify-center [--tw:86vw] sm:[--tw:56vw]"
+                  className="relative flex h-full shrink-0 justify-center"
                   style={{ width: "var(--stopw)" }}
                 >
                   <motion.div
@@ -458,33 +568,55 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
                   >
                     <div
                       ref={(el) => {
-                        if (el) garmentEls.current.set(s.id, el);
-                        else garmentEls.current.delete(s.id);
+                        if (el) garmentEls.current.set(s.key, el);
+                        else garmentEls.current.delete(s.key);
                       }}
-                      className="relative h-[44svh] max-h-[560px] sm:h-[56svh]"
-                      style={{ aspectRatio: String(GARMENT_ASPECT[s.garment] ?? 0.6) }}
+                      className={
+                        "relative h-[44svh] max-h-[560px] sm:h-[56svh] " +
+                        (s.kind === "poster" ? "aspect-[3/4]" : "")
+                      }
+                      style={
+                        s.kind === "garment" && s.garment
+                          ? { aspectRatio: String(GARMENT_ASPECT[s.garment] ?? 0.6) }
+                          : undefined
+                      }
                     >
                       <HangerSvg
                         className="absolute bottom-full left-1/2 z-0 mb-[-12px] max-w-none -translate-x-1/2"
-                        style={{ width: `${(HANGER_W[s.garment] ?? 1) * 100}%` }}
+                        style={{ width: hangerWidth(s) }}
                       />
-                      {s.product.colors.map((_, ci) => (
-                        <motion.div
-                          key={ci}
-                          className="absolute inset-0 z-[1]"
-                          initial={false}
-                          animate={{ opacity: ci === (colorByStop[s.id] ?? 0) ? 1 : 0 }}
-                          transition={{ duration: 0.45, ease: "easeOut" }}
-                        >
+                      {s.kind === "garment" && s.garment ? (
+                        s.colors.map((_, ci) => (
+                          <motion.div
+                            key={ci}
+                            className="absolute inset-0 z-[1]"
+                            initial={false}
+                            animate={{
+                              opacity:
+                                ci === (colorByStop[s.key] ?? 0) ? 1 : 0,
+                            }}
+                            transition={{ duration: 0.45, ease: "easeOut" }}
+                          >
+                            <Image
+                              src={railGarmentSrc(s.garment!, ci)}
+                              alt={ci === 0 ? s.alt : ""}
+                              fill
+                              sizes="(max-width: 640px) 70vw, 420px"
+                              className="object-contain object-top drop-shadow-[0_24px_36px_rgba(0,0,0,0.4)]"
+                            />
+                          </motion.div>
+                        ))
+                      ) : (
+                        <div className="absolute inset-0 z-[1] overflow-hidden rounded-[4px] shadow-2xl shadow-black/60 ring-1 ring-white/20">
                           <Image
-                            src={railGarmentSrc(s.garment, ci)}
-                            alt={ci === 0 ? s.product.imageAlt : ""}
+                            src={s.image ?? s.product.image}
+                            alt={s.alt}
                             fill
                             sizes="(max-width: 640px) 70vw, 420px"
-                            className="object-contain object-top drop-shadow-[0_24px_36px_rgba(0,0,0,0.4)]"
+                            className="object-cover object-center"
                           />
-                        </motion.div>
-                      ))}
+                        </div>
+                      )}
                     </div>
                   </motion.div>
                 </div>
@@ -497,7 +629,7 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
             type="button"
             onClick={() => goTo(active - 1)}
             disabled={active === 0}
-            aria-label="Previous garment"
+            aria-label="Previous item"
             className="absolute left-4 top-[60%] z-20 hidden h-11 w-11 items-center justify-center rounded-full border border-[#F7F3EA]/35 bg-[#0B2E21]/40 text-[#F7F3EA] backdrop-blur transition hover:bg-white/10 disabled:opacity-25 md:flex lg:left-8"
           >
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
@@ -505,8 +637,8 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
           <button
             type="button"
             onClick={() => goTo(active + 1)}
-            disabled={active === RAIL_STOPS.length - 1}
-            aria-label="Next garment"
+            disabled={active === stops.length - 1}
+            aria-label="Next item"
             className="absolute right-4 top-[60%] z-20 hidden h-11 w-11 items-center justify-center rounded-full border border-[#F7F3EA]/35 bg-[#0B2E21]/40 text-[#F7F3EA] backdrop-blur transition hover:bg-white/10 disabled:opacity-25 md:flex lg:right-8"
           >
             <ChevronRight className="h-5 w-5" aria-hidden="true" />
@@ -516,9 +648,9 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
           <div
             className="absolute right-4 top-[33%] z-20 flex flex-col gap-3 sm:right-10"
             role="radiogroup"
-            aria-label={"Colour — " + (stop.product.colors[colorIdx]?.name ?? "")}
+            aria-label={"Colour — " + (stop.colors[colorIdx]?.name ?? "")}
           >
-            {stop.product.colors.map((c, ci) => (
+            {stop.colors.map((c, ci) => (
               <button
                 key={c.name}
                 type="button"
@@ -526,7 +658,7 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
                 aria-checked={ci === colorIdx}
                 aria-label={c.name}
                 onClick={() =>
-                  setColorByStop((prev) => ({ ...prev, [stop.id]: ci }))
+                  setColorByStop((prev) => ({ ...prev, [stop.key]: ci }))
                 }
                 className={
                   "h-10 w-10 rounded-full border border-black/25 shadow-md transition sm:h-11 sm:w-11 " +
@@ -543,19 +675,24 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
           <div className="absolute bottom-[7.25rem] left-5 z-20 sm:bottom-40 sm:left-10">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
-                key={stop.id}
+                key={stop.key}
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.35, ease: "easeOut" }}
                 className="w-[min(340px,72vw)] [text-shadow:0_2px_14px_rgba(0,0,0,0.6)]"
               >
+                {stop.categoryLabel ? (
+                  <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-[#C6A15B]">
+                    {stop.categoryLabel}
+                  </p>
+                ) : null}
                 <div className="flex items-baseline justify-between gap-4">
                   <h2 className="font-sans text-[22px] font-bold leading-tight sm:text-[27px]">
-                    {stop.product.name}
+                    {stop.name}
                   </h2>
                   <p className="shrink-0 font-sans text-lg font-extrabold sm:text-xl">
-                    {formatBdt(stop.product.priceBdt)}
+                    {formatBdt(stop.price)}
                   </p>
                 </div>
                 <p className="mt-1 text-[13px] leading-snug text-[#F7F3EA]/65">
@@ -565,7 +702,7 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
                   Demo preview
                 </p>
                 <div className="mt-3.5 flex flex-wrap gap-2" role="radiogroup" aria-label="Size">
-                  {stop.product.sizes.map((s) => (
+                  {stop.sizes.map((s) => (
                     <button
                       key={s}
                       type="button"
@@ -602,7 +739,12 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
 
         {/* top bar: owner logo left, links + bag right (video) */}
         <div className="absolute inset-x-0 top-0 z-30 flex items-start justify-between px-5 pt-3 sm:px-8 sm:pt-4">
-          <a href="#top" aria-label="RUPVELLE — back to top" className="block">
+          <button
+            type="button"
+            onClick={() => openInHero("signature")}
+            aria-label="RUPVELLE — back to the signature rail"
+            className="block cursor-pointer"
+          >
             <Image
               src="/images/logo-lockup.png"
               alt="RUPVELLE — Wear Your Grace"
@@ -611,15 +753,16 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
               priority
               className="h-[52px] w-auto sm:h-[62px]"
             />
-          </a>
+          </button>
           <div className="flex items-center gap-1.5 pt-2 sm:gap-3">
             <nav aria-label="Primary" className="hidden items-center gap-6 md:flex">
-              <a
-                href="#top"
-                className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#F7F3EA]/80 transition hover:text-white"
+              <button
+                type="button"
+                onClick={() => openInHero("signature")}
+                className="cursor-pointer text-[11px] font-bold uppercase tracking-[0.22em] text-[#F7F3EA]/80 transition hover:text-white"
               >
                 New
-              </a>
+              </button>
               <a
                 href="#collection"
                 className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#F7F3EA]/80 transition hover:text-white"
