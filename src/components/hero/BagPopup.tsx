@@ -16,13 +16,15 @@ import { DEMO_PRODUCTS, formatBdt } from "@/data/demo-products";
 import type { DemoProduct } from "@/data/demo-products";
 import { HERO_SET_PRODUCTS } from "./hero-sets";
 import { ORBIT_PRODUCTS } from "./orbit-catalog";
+import { RAIL_PRODUCTS } from "@/data/rail-stops";
 import { useShop } from "@/store/shop-context";
 
 function findProduct(productId: string): DemoProduct | undefined {
   return (
     DEMO_PRODUCTS.find((p) => p.id === productId) ??
     HERO_SET_PRODUCTS.find((p) => p.id === productId) ??
-    ORBIT_PRODUCTS.find((p) => p.id === productId)
+    ORBIT_PRODUCTS.find((p) => p.id === productId) ??
+    RAIL_PRODUCTS.find((p) => p.id === productId)
   );
 }
 
@@ -76,8 +78,7 @@ export default function BagPopup() {
               <div className="flex flex-col items-center gap-3 px-8 pb-10 pt-4 text-center">
                 <p className="font-display text-xl text-[#33251B]">Your bag is empty</p>
                 <p className="max-w-xs text-sm leading-relaxed text-charcoal/60">
-                  Tap a card around the model, or press Add to Bag — your picks will
-                  appear here.
+                  Add a piece from the rail — your picks will appear here.
                 </p>
                 <button
                   type="button"
