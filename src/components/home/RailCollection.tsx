@@ -1,18 +1,22 @@
 "use client";
 
 /**
- * Closing wide shot — rebuilt from the reference video's final
- * scene: the camera pulls back to the whole rail (every garment
- * hanging in a row against the green botanical wall, plant vase at
- * bottom-left) with a bold white "Collection" at bottom-right.
- * Subtle name/price + quick-add under each garment keep the shop
- * functional without changing the look.
+ * Closing wide shot — the reference video's final scene grown to
+ * every collection: each collection (Signature Rail / Women / Men)
+ * hangs in its own row on a brass rail against the green botanical
+ * wall, gentle sway, name/price + quick-add under each garment.
+ * Tapping a garment opens that collection in the hero rail focused
+ * on the garment; the + button quick-adds to the bag.
  */
 
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
-import { Plus } from "lucide-react";
-import { RAIL_STOPS, railGarmentSrc } from "@/data/rail-stops";
+import { ArrowUpRight, Plus } from "lucide-react";
+import {
+  COLLECTIONS,
+  railGarmentSrc,
+  type RailStop,
+} from "@/data/rail-stops";
 import { formatBdt } from "@/data/demo-products";
 import { useShop } from "@/store/shop-context";
 
@@ -23,6 +27,16 @@ const HANGER_W: Record<string, number> = {
   jacket: 0.97,
   slip: 0.86,
   top: 0.94,
+  "w-kurti": 0.9,
+  "w-gown": 0.96,
+  "w-blouse": 0.92,
+  "w-blazer": 0.94,
+  "w-skirt": 0.68,
+  "m-panjabi": 0.92,
+  "m-kurta": 0.92,
+  "m-shirt": 0.9,
+  "m-blazer": 0.94,
+  "m-polo": 0.9,
 };
 
 function HangerSvg({
@@ -49,28 +63,21 @@ function HangerSvg({
 }
 
 export default function RailCollection() {
-  const { addToCart, setCartOpen } = useShop();
+  const { addToCart, setCartOpen, openInHero } = useShop();
   const prefersReduced = useReducedMotion();
 
-  const handleAdd = (stopId: string) => {
-    const stop = RAIL_STOPS.find((s) => s.id === stopId);
-    if (!stop) return;
-    addToCart(
-      stop.product,
-      "M",
-      stop.product.colors[0]?.name ?? "",
-      1,
-    );
+  const handleAdd = (stop: RailStop) => {
+    addToCart(stop.product, "M", stop.product.colors[0]?.name ?? "", 1);
     setCartOpen(true);
   };
 
   return (
     <section
       id="collection"
-      aria-label="The Collection — the whole rail"
-      className="relative flex min-h-svh flex-col overflow-hidden bg-[#0B2E21] text-[#F7F3EA]"
+      aria-label="The Collection — every collection on the rail"
+      className="relative overflow-hidden bg-[#0B2E21] pb-40 text-[#F7F3EA]"
     >
-      <h2 className="sr-only">Collection — all garments on the rail</h2>
+      <h2 className="sr-only">Collection — all collections on the rail</h2>
 
       {/* botanical backdrop */}
       <div className="absolute inset-0" aria-hidden="true">
@@ -84,66 +91,99 @@ export default function RailCollection() {
         <div className="absolute inset-0 bg-gradient-to-b from-[#0B2E21]/75 via-[#0B2E21]/35 to-[#0B2E21]/90" />
       </div>
 
-      {/* brass rail */}
-      <div
-        aria-hidden="true"
-        className="absolute left-0 right-0 top-[15svh] z-[2] h-[3px] bg-gradient-to-r from-[#8A6D3B] via-[#D9BE7A] to-[#8A6D3B] shadow-[0_2px_12px_rgba(0,0,0,0.5)]"
-      />
-
-      {/* the whole rail, swaying gently */}
-      <div className="relative z-[3] flex-1 overflow-x-auto pt-[15svh] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <div className="mx-auto flex w-max items-start justify-between gap-10 px-[6vw] pb-44 pt-[clamp(28px,5svh,54px)] sm:gap-12 lg:w-full lg:gap-6">
-          {RAIL_STOPS.map((stop, i) => (
-            <motion.article
-              key={stop.id}
-              animate={prefersReduced ? undefined : { rotate: [0.9, -0.9] }}
-              transition={{
-                duration: 3.4 + (i % 3) * 0.5,
-                repeat: Infinity,
-                repeatType: "mirror",
-                ease: "easeInOut",
-                delay: i * 0.45,
-              }}
-              style={{ transformOrigin: "50% 0%" }}
-              className="flex w-[168px] shrink-0 flex-col items-center sm:w-[190px] lg:w-auto lg:flex-1"
+      {COLLECTIONS.map((col, ci) => (
+        <div key={col.id} className="relative z-[3] px-[6vw] pt-16 first:pt-14">
+          {/* collection heading */}
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h3 className="font-display text-2xl font-semibold text-white sm:text-3xl">
+              {col.label}
+              <span className="ml-3 align-middle text-[11px] font-bold uppercase tracking-[0.2em] text-[#F7F3EA]/50">
+                {col.stops.length} pieces · Demo
+              </span>
+            </h3>
+            <button
+              type="button"
+              onClick={() => openInHero(col.id)}
+              className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-gold transition hover:text-white"
             >
-              <div className="relative w-full">
-                <HangerSvg
-                  className="absolute bottom-full left-1/2 z-0 mb-[-10px] max-w-none -translate-x-1/2"
-                  style={{ width: `${(HANGER_W[stop.garment] ?? 1) * 100}%` }}
-                />
-                <div className="relative z-[1] h-[34svh] max-h-[400px] w-full sm:h-[42svh]">
-                  <Image
-                    src={railGarmentSrc(stop.garment, 0)}
-                    alt={stop.product.imageAlt}
-                    fill
-                    sizes="(max-width: 640px) 180px, 240px"
-                    className="object-contain object-top drop-shadow-[0_20px_30px_rgba(0,0,0,0.4)]"
-                  />
-                </div>
+              Open in hero
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          {/* one brass rail per collection */}
+          <div className="mt-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="relative w-max min-w-full pt-[84px]">
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-0 top-[18px] h-[3px] bg-gradient-to-r from-[#8A6D3B] via-[#D9BE7A] to-[#8A6D3B] shadow-[0_2px_12px_rgba(0,0,0,0.5)]"
+              />
+              <div className="relative flex items-start justify-between gap-10 px-1 sm:gap-12 lg:gap-6">
+                {col.stops.map((stop, i) => (
+                  <motion.article
+                    key={stop.id}
+                    animate={prefersReduced ? undefined : { rotate: [0.9, -0.9] }}
+                    transition={{
+                      duration: 3.4 + ((i + ci) % 3) * 0.5,
+                      repeat: Infinity,
+                      repeatType: "mirror",
+                      ease: "easeInOut",
+                      delay: (i + ci * 2) * 0.45,
+                    }}
+                    style={{ transformOrigin: "50% 0%" }}
+                    className="flex w-[168px] shrink-0 flex-col items-center sm:w-[190px] lg:w-auto lg:flex-1"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => openInHero(col.id, stop.product.id)}
+                      aria-label={
+                        "View " + stop.product.name + " on the hero rail"
+                      }
+                      className="group relative block w-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
+                    >
+                      <div className="relative w-full">
+                        <HangerSvg
+                          className="absolute bottom-full left-1/2 z-0 mb-[-10px] max-w-none -translate-x-1/2"
+                          style={{
+                            width: `${(HANGER_W[stop.garment] ?? 0.94) * 100}%`,
+                          }}
+                        />
+                        <div className="relative z-[1] h-[32svh] max-h-[380px] w-full sm:h-[38svh]">
+                          <Image
+                            src={railGarmentSrc(stop.garment, 0)}
+                            alt={stop.product.imageAlt}
+                            fill
+                            sizes="(max-width: 640px) 180px, 240px"
+                            className="object-contain object-top drop-shadow-[0_20px_30px_rgba(0,0,0,0.4)] transition duration-500 group-hover:scale-[1.03]"
+                          />
+                        </div>
+                      </div>
+                    </button>
+                    <div className="mt-4 flex w-full items-start justify-between gap-2 px-1">
+                      <div className="min-w-0">
+                        <p className="truncate text-[13px] font-bold leading-tight">
+                          {stop.product.name}
+                        </p>
+                        <p className="mt-0.5 text-[11px] font-semibold tracking-[0.08em] text-[#F7F3EA]/60">
+                          {formatBdt(stop.product.priceBdt)}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleAdd(stop)}
+                        aria-label={"Add " + stop.product.name + " to bag"}
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#7A1E2B] text-[#F7F3EA] shadow-lg transition hover:bg-[#93253A] active:scale-95"
+                      >
+                        <Plus className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </motion.article>
+                ))}
               </div>
-              <div className="mt-4 flex w-full items-start justify-between gap-2 px-1">
-                <div className="min-w-0">
-                  <h3 className="truncate text-[13px] font-bold leading-tight">
-                    {stop.product.name}
-                  </h3>
-                  <p className="mt-0.5 text-[11px] font-semibold tracking-[0.08em] text-[#F7F3EA]/60">
-                    {formatBdt(stop.product.priceBdt)}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleAdd(stop.id)}
-                  aria-label={"Add " + stop.product.name + " to bag"}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#7A1E2B] text-[#F7F3EA] shadow-lg transition hover:bg-[#93253A] active:scale-95"
-                >
-                  <Plus className="h-4.5 w-4.5" aria-hidden="true" />
-                </button>
-              </div>
-            </motion.article>
-          ))}
+            </div>
+          </div>
         </div>
-      </div>
+      ))}
 
       {/* bold white Collection (video closing frame) */}
       <p
