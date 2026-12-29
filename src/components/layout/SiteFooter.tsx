@@ -6,7 +6,7 @@
  */
 
 import Image from "next/image";
-import { ORBIT_CATEGORIES } from "@/components/hero/orbit-catalog";
+import { COLLECTIONS } from "@/data/rail-stops";
 import { useShop } from "@/store/shop-context";
 
 export default function SiteFooter() {
@@ -30,21 +30,12 @@ export default function SiteFooter() {
           </p>
         </div>
 
-        <nav aria-label="Footer categories">
+        <nav aria-label="Footer collections">
           <h3 className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#C6A15B]">
-            Categories
+            Collections
           </h3>
           <ul className="mt-4 space-y-2.5">
-            <li>
-              <button
-                type="button"
-                onClick={() => openInHero("signature")}
-                className="text-sm font-semibold text-[#F7F3EA]/75 transition hover:text-white"
-              >
-                Signature Rail
-              </button>
-            </li>
-            {ORBIT_CATEGORIES.map((c) => (
+            {COLLECTIONS.map((c) => (
               <li key={c.id}>
                 <button
                   type="button"
@@ -78,8 +69,8 @@ export default function SiteFooter() {
               </a>
             </li>
             <li>
-              <a href="#shop" className="text-sm font-semibold text-[#F7F3EA]/75 transition hover:text-white">
-                Shop All
+              <a href="#collections" className="text-sm font-semibold text-[#F7F3EA]/75 transition hover:text-white">
+                Collections
               </a>
             </li>
             <li>

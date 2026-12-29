@@ -11,9 +11,10 @@
  * pills, wide maroon "Add to bag" pill — and the garment flying
  * into the maroon RUPVELLE bag rising from the bottom centre.
  *
- * Category mode: clicking a category/product below the hero swaps
- * the rail to that category's products (poster cards hang on the
- * same rail, same camera journey, same bag-pop flow).
+ * Collection mode: clicking a collection below the hero swaps the
+ * rail to that collection's garments (same camera journey, same
+ * bag-pop flow). The rail shows clothes only — every stop is an
+ * empty garment hanging on a hanger, as in the video.
  *
  * Reduced-motion: native horizontal snap-scroll, no pinning.
  */
@@ -24,14 +25,9 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ChevronLeft, ChevronRight, ShoppingBag } from "lucide-react";
-import { RAIL_STOPS, railGarmentSrc } from "@/data/rail-stops";
+import { collectionById, railGarmentSrc } from "@/data/rail-stops";
 import { formatBdt } from "@/data/demo-products";
 import type { DemoProduct } from "@/data/demo-products";
-import {
-  ORBIT_CATEGORIES,
-  orbitItemDemoProduct,
-  orbitItemShortLabel,
-} from "@/components/hero/orbit-catalog";
 import { useShop } from "@/store/shop-context";
 
 /** Garment cutout aspect ratios (width / height) for stable layout. */
@@ -42,6 +38,16 @@ const GARMENT_ASPECT: Record<string, number> = {
   jacket: 720 / 1100,
   slip: 720 / 2424,
   top: 720 / 1177,
+  "w-kurti": 720 / 1361,
+  "w-gown": 720 / 1418,
+  "w-blouse": 720 / 940,
+  "w-blazer": 720 / 898,
+  "w-skirt": 720 / 861,
+  "m-panjabi": 720 / 1243,
+  "m-kurta": 720 / 1262,
+  "m-shirt": 720 / 940,
+  "m-blazer": 720 / 966,
+  "m-polo": 720 / 871,
 };
 
 /** Per-garment hanger widths (fraction of garment width). */
@@ -52,6 +58,16 @@ const HANGER_W: Record<string, number> = {
   jacket: 0.97,
   slip: 0.86,
   top: 0.94,
+  "w-kurti": 0.9,
+  "w-gown": 0.96,
+  "w-blouse": 0.92,
+  "w-blazer": 0.94,
+  "w-skirt": 0.68,
+  "m-panjabi": 0.92,
+  "m-kurta": 0.92,
+  "m-shirt": 0.9,
+  "m-blazer": 0.94,
+  "m-polo": 0.9,
 };
 
 interface HeroStop {
@@ -63,44 +79,26 @@ interface HeroStop {
   sizes: string[];
   colors: { name: string; hex: string }[];
   product: DemoProduct;
-  kind: "garment" | "poster";
-  garment?: string;
-  image?: string;
+  garment: string;
   alt: string;
   categoryLabel?: string;
 }
 
 function stopsForCategory(categoryId: string): HeroStop[] {
-  if (categoryId === "signature") {
-    return RAIL_STOPS.map((s) => ({
-      key: s.product.id,
-      word: s.word,
-      name: s.product.name,
-      descriptor: s.descriptor,
-      price: s.product.priceBdt,
-      sizes: s.product.sizes,
-      colors: s.product.colors,
-      product: s.product,
-      kind: "garment" as const,
-      garment: s.garment,
-      alt: s.product.imageAlt,
-    }));
-  }
-  const category = ORBIT_CATEGORIES.find((c) => c.id === categoryId);
-  if (!category) return stopsForCategory("signature");
-  return category.items.map((item) => ({
-    key: "orbit-" + category.id + "-" + item.id,
-    word: orbitItemShortLabel(item),
-    name: item.name,
-    descriptor: item.description,
-    price: item.price,
-    sizes: item.sizes,
-    colors: item.colors,
-    product: orbitItemDemoProduct(category, item),
-    kind: "poster" as const,
-    image: item.posterSrc,
-    alt: item.photoAlt,
-    categoryLabel: category.label,
+  const collection = collectionById(categoryId);
+  return collection.stops.map((s) => ({
+    key: s.product.id,
+    word: s.word,
+    name: s.product.name,
+    descriptor: s.descriptor,
+    price: s.product.priceBdt,
+    sizes: s.product.sizes,
+    colors: s.product.colors,
+    product: s.product,
+    garment: s.garment,
+    alt: s.product.imageAlt,
+    categoryLabel:
+      collection.id === "signature" ? undefined : collection.label,
   }));
 }
 
@@ -440,10 +438,7 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
     setBagPop({
       key: Date.now(),
       from,
-      img:
-        stop.kind === "garment" && stop.garment
-          ? railGarmentSrc(stop.garment, colorIdx)
-          : (stop.image ?? stop.product.image),
+      img: railGarmentSrc(stop.garment, colorIdx),
     });
   };
 
@@ -470,9 +465,7 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
   }, [prefersReduced, measure, heroCategoryId]);
 
   const hangerWidth = (s: HeroStop) =>
-    s.kind === "garment" && s.garment
-      ? `${(HANGER_W[s.garment] ?? 1) * 100}%`
-      : "104%";
+    `${(HANGER_W[s.garment] ?? 0.94) * 100}%`;
 
   return (
     <section
@@ -571,52 +564,34 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
                         if (el) garmentEls.current.set(s.key, el);
                         else garmentEls.current.delete(s.key);
                       }}
-                      className={
-                        "relative h-[44svh] max-h-[560px] sm:h-[56svh] " +
-                        (s.kind === "poster" ? "aspect-[3/4]" : "")
-                      }
-                      style={
-                        s.kind === "garment" && s.garment
-                          ? { aspectRatio: String(GARMENT_ASPECT[s.garment] ?? 0.6) }
-                          : undefined
-                      }
+                      className="relative h-[44svh] max-h-[560px] sm:h-[56svh]"
+                      style={{
+                        aspectRatio: String(GARMENT_ASPECT[s.garment] ?? 0.6),
+                      }}
                     >
                       <HangerSvg
                         className="absolute bottom-full left-1/2 z-0 mb-[-12px] max-w-none -translate-x-1/2"
                         style={{ width: hangerWidth(s) }}
                       />
-                      {s.kind === "garment" && s.garment ? (
-                        s.colors.map((_, ci) => (
-                          <motion.div
-                            key={ci}
-                            className="absolute inset-0 z-[1]"
-                            initial={false}
-                            animate={{
-                              opacity:
-                                ci === (colorByStop[s.key] ?? 0) ? 1 : 0,
-                            }}
-                            transition={{ duration: 0.45, ease: "easeOut" }}
-                          >
-                            <Image
-                              src={railGarmentSrc(s.garment!, ci)}
-                              alt={ci === 0 ? s.alt : ""}
-                              fill
-                              sizes="(max-width: 640px) 70vw, 420px"
-                              className="object-contain object-top drop-shadow-[0_24px_36px_rgba(0,0,0,0.4)]"
-                            />
-                          </motion.div>
-                        ))
-                      ) : (
-                        <div className="absolute inset-0 z-[1] overflow-hidden rounded-[4px] shadow-2xl shadow-black/60 ring-1 ring-white/20">
+                      {s.colors.map((_, ci) => (
+                        <motion.div
+                          key={ci}
+                          className="absolute inset-0 z-[1]"
+                          initial={false}
+                          animate={{
+                            opacity: ci === (colorByStop[s.key] ?? 0) ? 1 : 0,
+                          }}
+                          transition={{ duration: 0.45, ease: "easeOut" }}
+                        >
                           <Image
-                            src={s.image ?? s.product.image}
-                            alt={s.alt}
+                            src={railGarmentSrc(s.garment, ci)}
+                            alt={ci === 0 ? s.alt : ""}
                             fill
                             sizes="(max-width: 640px) 70vw, 420px"
-                            className="object-cover object-center"
+                            className="object-contain object-top drop-shadow-[0_24px_36px_rgba(0,0,0,0.4)]"
                           />
-                        </div>
-                      )}
+                        </motion.div>
+                      ))}
                     </div>
                   </motion.div>
                 </div>

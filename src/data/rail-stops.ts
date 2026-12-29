@@ -34,6 +34,7 @@ function stop(
   descriptor: string,
   colors: { name: string; hex: string }[],
   imageAlt: string,
+  sizes: string[] = SIZES,
 ): RailStop {
   return {
     id,
@@ -49,7 +50,7 @@ function stop(
       priceBdt,
       image: "/images/garments/" + garment + "-0.webp",
       imageAlt,
-      sizes: SIZES,
+      sizes,
       colors,
       description: descriptor + " (Demo পণ্য)",
     },
@@ -161,7 +162,218 @@ export const RAIL_STOPS: RailStop[] = [
   ),
 ];
 
-export const RAIL_PRODUCTS: DemoProduct[] = RAIL_STOPS.map((s) => s.product);
+/**
+ * Clothing collections that open on the hanging rail. Every stop is
+ * a real empty garment on a hanger (public/images/garments/) — the
+ * hero shows clothes only. Women/Men garments are clothing-only
+ * product photos cut out the same way as the signature six.
+ */
+const MEN_SIZES = ["M", "L", "XL", "XXL"];
+
+export const WOMEN_STOPS: RailStop[] = [
+  stop(
+    "w-kurti",
+    "KURTI",
+    "w-kurti",
+    "women",
+    "Kurtis",
+    "Block-Print Kurti",
+    "ব্লক-প্রিন্ট কুর্তি",
+    2850,
+    "Terracotta block print with a hand-stitched neckline",
+    [
+      { name: "Terracotta", hex: "#C0664A" },
+      { name: "Marigold", hex: "#C99A45" },
+      { name: "Rosewood", hex: "#A85D68" },
+    ],
+    "Terracotta block-print cotton kurti with cream embroidery hanging on a wooden hanger",
+  ),
+  stop(
+    "w-gown",
+    "GOWN",
+    "w-gown",
+    "women",
+    "Dresses",
+    "Sage Pleated Gown",
+    "সেজ প্লিটেড গাউন",
+    5450,
+    "Sage pleats that fall in one long line",
+    [
+      { name: "Sage", hex: "#9CAF88" },
+      { name: "Dusty Rose", hex: "#C99A9C" },
+      { name: "Slate", hex: "#7C8DA6" },
+    ],
+    "Sage green pleated cowl-neck evening gown hanging on a wooden hanger",
+  ),
+  stop(
+    "w-blouse",
+    "BLOUSE",
+    "w-blouse",
+    "women",
+    "Tops",
+    "Sequin Evening Blouse",
+    "সিকুইন ইভনিং ব্লাউজ",
+    2450,
+    "Hand-set sequins over deep maroon silk",
+    [
+      { name: "Maroon", hex: "#6E1423" },
+      { name: "Rust", hex: "#B0623F" },
+      { name: "Plum", hex: "#74304E" },
+    ],
+    "Deep maroon sequin-embellished evening blouse hanging on a wooden hanger",
+  ),
+  stop(
+    "w-blazer",
+    "BLAZER",
+    "w-blazer",
+    "women",
+    "Blazers",
+    "Sand Linen Blazer",
+    "স্যান্ড লিনেন ব্লেজার",
+    4850,
+    "Softly tailored sand linen with clean lapels",
+    [
+      { name: "Sand", hex: "#D8C3A5" },
+      { name: "Taupe", hex: "#8A7663" },
+      { name: "Stone", hex: "#A8A29E" },
+    ],
+    "Sand-beige tailored women's linen blazer hanging on a wooden hanger",
+  ),
+  stop(
+    "w-skirt",
+    "SKIRT",
+    "w-skirt",
+    "women",
+    "Skirts",
+    "Indigo Block-Print Skirt",
+    "ইন্ডিগো ব্লক-প্রিন্ট স্কার্ট",
+    2950,
+    "Indigo block print on flowing pleated cotton",
+    [
+      { name: "Indigo", hex: "#2E4057" },
+      { name: "Violet", hex: "#5B4A8A" },
+      { name: "Teal", hex: "#177E7E" },
+    ],
+    "Indigo blue block-print flared cotton skirt hanging by its waistband on a hanger",
+  ),
+];
+
+export const MEN_STOPS: RailStop[] = [
+  stop(
+    "m-panjabi",
+    "PANJABI",
+    "m-panjabi",
+    "men",
+    "Panjabi",
+    "Ivory Embroidered Panjabi",
+    "আইভরি এমব্রয়ডার্ড পাঞ্জাবি",
+    3850,
+    "Ivory cotton with delicate gold embroidery",
+    [
+      { name: "Ivory", hex: "#F3EDE2" },
+      { name: "Sand", hex: "#D8C3A5" },
+      { name: "Blush", hex: "#E3B7B4" },
+    ],
+    "Ivory men's panjabi with gold embroidery at the neckline hanging on a wooden hanger",
+    MEN_SIZES,
+  ),
+  stop(
+    "m-kurta",
+    "KURTA",
+    "m-kurta",
+    "men",
+    "Kurtas",
+    "Olive Cotton Kurta",
+    "অলিভ কটন কুর্তা",
+    2950,
+    "Olive cotton with wooden buttons",
+    [
+      { name: "Olive", hex: "#7A7A52" },
+      { name: "Rust", hex: "#B0623F" },
+      { name: "Slate", hex: "#64748B" },
+    ],
+    "Olive green men's cotton kurta with wooden buttons hanging on a wooden hanger",
+    MEN_SIZES,
+  ),
+  stop(
+    "m-shirt",
+    "SHIRT",
+    "m-shirt",
+    "men",
+    "Shirts",
+    "Oxford Button-Down Shirt",
+    "অক্সফোর্ড বাটন-ডাউন শার্ট",
+    1950,
+    "Crisp sky-blue oxford with a button-down collar",
+    [
+      { name: "Sky Blue", hex: "#A8C3E0" },
+      { name: "Periwinkle", hex: "#8A7FC7" },
+      { name: "Mint", hex: "#7FC7B8" },
+    ],
+    "Sky-blue men's oxford button-down shirt hanging on a wooden hanger",
+    MEN_SIZES,
+  ),
+  stop(
+    "m-blazer",
+    "BLAZER",
+    "m-blazer",
+    "men",
+    "Blazers",
+    "Charcoal Slim Blazer",
+    "চারকোল স্লিম ব্লেজার",
+    6450,
+    "Charcoal slim tailoring with a matte finish",
+    [
+      { name: "Charcoal", hex: "#3A3A3C" },
+      { name: "Navy", hex: "#232B3D" },
+      { name: "Espresso", hex: "#4A3428" },
+    ],
+    "Charcoal grey men's slim-fit blazer hanging on a wooden hanger",
+    MEN_SIZES,
+  ),
+  stop(
+    "m-polo",
+    "POLO",
+    "m-polo",
+    "men",
+    "Polos",
+    "Stone Linen Polo",
+    "স্টোন লিনেন পোলো",
+    1650,
+    "Breezy stone linen with a relaxed collar",
+    [
+      { name: "Stone", hex: "#CBBFA5" },
+      { name: "Sand", hex: "#D8C3A5" },
+      { name: "Olive", hex: "#A3A380" },
+    ],
+    "Stone-beige men's linen polo shirt hanging on a wooden hanger",
+    MEN_SIZES,
+  ),
+];
+
+export interface RailCollectionDef {
+  id: string;
+  label: string;
+  stops: RailStop[];
+}
+
+export const COLLECTIONS: RailCollectionDef[] = [
+  { id: "signature", label: "Signature Rail", stops: RAIL_STOPS },
+  { id: "women", label: "Women", stops: WOMEN_STOPS },
+  { id: "men", label: "Men", stops: MEN_STOPS },
+];
+
+export function collectionById(id: string): RailCollectionDef {
+  const found = COLLECTIONS.find((c) => c.id === id);
+  if (found) return found;
+  return COLLECTIONS[0] as RailCollectionDef;
+}
+
+export const RAIL_PRODUCTS: DemoProduct[] = [
+  ...RAIL_STOPS,
+  ...WOMEN_STOPS,
+  ...MEN_STOPS,
+].map((s) => s.product);
 
 export function railGarmentSrc(garment: string, colorIndex: number): string {
   return "/images/garments/" + garment + "-" + colorIndex + ".webp";

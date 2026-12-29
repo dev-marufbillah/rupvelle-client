@@ -1,6 +1,5 @@
 import RailCollection from "./RailCollection";
 import CategorySection from "./CategorySection";
-import ShopSection from "./ShopSection";
 import {
   BrandStory,
   EditorialBanner,
@@ -11,9 +10,9 @@ import SiteFooter from "@/components/layout/SiteFooter";
 
 /**
  * Everything below the rail hero: the closing wide Collection
- * shot, shop-by-category cards (each opens its category in the
- * hero), the full shop grid, editorial/promo/brand/newsletter
- * sections and the footer.
+ * shot, collection cards (each opens its garments on the hero
+ * rail — clothes only, no separate product grid), editorial/
+ * promo/brand/newsletter sections and the footer.
  */
 export default function HomeBelow() {
   return (
@@ -21,7 +20,6 @@ export default function HomeBelow() {
       <main>
         <RailCollection />
         <CategorySection />
-        <ShopSection />
         <EditorialBanner />
         <PromoBanner />
         <BrandStory />

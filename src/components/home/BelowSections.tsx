@@ -49,7 +49,7 @@ export function EditorialBanner() {
           </p>
           <div className="mt-8">
             <a
-              href="#shop"
+              href="#collections"
               className="inline-flex rounded-full bg-[#C6A15B] px-7 py-3.5 text-xs font-bold uppercase tracking-[0.18em] text-[#0B2E21] transition hover:bg-[#F7F3EA]"
             >
               Shop the preview
@@ -118,7 +118,7 @@ export function PromoBanner() {
           ))}
         </div>
         <a
-          href="#shop"
+          href="#collections"
           className="mt-9 inline-flex rounded-full bg-[#F7F3EA] px-8 py-3.5 text-xs font-bold uppercase tracking-[0.18em] text-[#55142A] transition hover:bg-[#C6A15B] hover:text-[#0B2E21]"
         >
           Browse the rail
