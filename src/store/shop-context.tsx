@@ -1,0 +1,175 @@
+"use client";
+
+/**
+ * Client-side DEMO shop state (cart + wishlist), persisted in localStorage.
+ *
+ * Honesty rules:
+ *  - Works on DEMO products only (see src/data/demo-products.ts).
+ *  - No order is ever created from this state; checkout stays disabled
+ *    until the server API + MongoDB phase (Phase E) is live.
+ *  - Prices/stock correctness will be re-verified server-side later.
+ */
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+import type { ReactNode } from "react";
+import { DEMO_PRODUCTS } from "@/data/demo-products";
+import type { DemoProduct } from "@/data/demo-products";
+
+export interface CartItem {
+  productId: string;
+  size: string;
+  color: string;
+  qty: number;
+}
+
+interface ShopContextValue {
+  cartItems: CartItem[];
+  wishlist: string[];
+  cartCount: number;
+  subtotalBdt: number;
+  cartOpen: boolean;
+  toast: string | null;
+  setCartOpen: (open: boolean) => void;
+  addToCart: (product: DemoProduct, size: string, color: string, qty?: number) => void;
+  updateQty: (index: number, qty: number) => void;
+  removeFromCart: (index: number) => void;
+  toggleWishlist: (product: DemoProduct) => void;
+  isWishlisted: (productId: string) => boolean;
+}
+
+const ShopContext = createContext<ShopContextValue | null>(null);
+
+const CART_KEY = "rupvelle-demo-cart-v1";
+const WISHLIST_KEY = "rupvelle-demo-wishlist-v1";
+
+function readStorage<T>(key: string, fallback: T): T {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function ShopProvider({ children }: { children: ReactNode }) {
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [wishlist, setWishlist] = useState<string[]>([]);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+
+  // Load persisted demo state after mount (avoids hydration mismatch).
+  useEffect(() => {
+    setCartItems(readStorage<CartItem[]>(CART_KEY, []));
+    setWishlist(readStorage<string[]>(WISHLIST_KEY, []));
+  }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(CART_KEY, JSON.stringify(cartItems));
+    } catch {
+      // storage unavailable — cart simply stays in-memory
+    }
+  }, [cartItems]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(WISHLIST_KEY, JSON.stringify(wishlist));
+    } catch {
+      // ignore
+    }
+  }, [wishlist]);
+
+  useEffect(() => {
+    if (!toast) return undefined;
+    const t = window.setTimeout(() => setToast(null), 2600);
+    return () => window.clearTimeout(t);
+  }, [toast]);
+
+  const addToCart = useCallback(
+    (product: DemoProduct, size: string, color: string, qty = 1) => {
+      setCartItems((prev) => {
+        const idx = prev.findIndex(
+          (i) => i.productId === product.id && i.size === size && i.color === color,
+        );
+        if (idx >= 0) {
+          const next = [...prev];
+          next[idx] = { ...next[idx], qty: Math.min(next[idx].qty + qty, 10) };
+          return next;
+        }
+        return [...prev, { productId: product.id, size, color, qty }];
+      });
+      setToast("Cart-এ যোগ হয়েছে (Demo): " + product.nameBn);
+    },
+    [],
+  );
+
+  const updateQty = useCallback((index: number, qty: number) => {
+    setCartItems((prev) =>
+      qty <= 0
+        ? prev.filter((_, i) => i !== index)
+        : prev.map((item, i) => (i === index ? { ...item, qty: Math.min(qty, 10) } : item)),
+    );
+  }, []);
+
+  const removeFromCart = useCallback((index: number) => {
+    setCartItems((prev) => prev.filter((_, i) => i !== index));
+  }, []);
+
+  const toggleWishlist = useCallback((product: DemoProduct) => {
+    setWishlist((prev) => {
+      const exists = prev.includes(product.id);
+      setToast(
+        exists
+          ? "Wishlist থেকে সরানো হয়েছে: " + product.nameBn
+          : "Wishlist-এ যোগ হয়েছে: " + product.nameBn,
+      );
+      return exists ? prev.filter((id) => id !== product.id) : [...prev, product.id];
+    });
+  }, []);
+
+  const isWishlisted = useCallback(
+    (productId: string) => wishlist.includes(productId),
+    [wishlist],
+  );
+
+  const { cartCount, subtotalBdt } = useMemo(() => {
+    let count = 0;
+    let total = 0;
+    for (const item of cartItems) {
+      const product = DEMO_PRODUCTS.find((p) => p.id === item.productId);
+      count += item.qty;
+      if (product) total += product.priceBdt * item.qty;
+    }
+    return { cartCount: count, subtotalBdt: total };
+  }, [cartItems]);
+
+  const value: ShopContextValue = {
+    cartItems,
+    wishlist,
+    cartCount,
+    subtotalBdt,
+    cartOpen,
+    toast,
+    setCartOpen,
+    addToCart,
+    updateQty,
+    removeFromCart,
+    toggleWishlist,
+    isWishlisted,
+  };
+
+  return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;
+}
+
+export function useShop(): ShopContextValue {
+  const ctx = useContext(ShopContext);
+  if (!ctx) throw new Error("useShop must be used inside <ShopProvider>");
+  return ctx;
+}

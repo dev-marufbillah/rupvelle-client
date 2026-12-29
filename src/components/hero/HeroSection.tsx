@@ -27,7 +27,6 @@ import {
   Scale,
   Shirt,
   Smartphone,
-  Sparkles,
 } from "lucide-react";
 import { HeroFallbackImage } from "./HeroFallbackImage";
 import type { ScrollProgress } from "./HeroCanvas";
@@ -66,7 +65,7 @@ const NOTE_CARDS = [
   {
     icon: Gauge,
     title: "Performance",
-    body: "Model মাত্র 19,096 Triangles ও 1.29 MB (GLB)। 3D Lazy-Load (Code Split), Device Pixel Ratio সর্বোচ্চ 1.8, Hero স্ক্রিনের বাইরে গেলে Rendering Pause। Poster ছবি আগেই দেখা যায়, তাই প্রথম দৃশ্যে দেরি হয় না।",
+    body: "Model 19,030 Triangles; Draco Compression-এর পর মাত্র ~773 KB GLB। 3D Lazy-Load (Code Split), Device Pixel Ratio সর্বোচ্চ 1.8, Hero স্ক্রিনের বাইরে গেলে Rendering Pause। Poster ছবি আগেই দেখা যায়, তাই প্রথম দৃশ্যে দেরি হয় না।",
   },
   {
     icon: Smartphone,
@@ -75,13 +74,13 @@ const NOTE_CARDS = [
   },
   {
     icon: Shirt,
-    title: "Garment সম্পর্কে সততা",
-    body: "এই Prototype-এর Model-এর পোশাক এখনো সাধারণ Base-Mesh (Plain Top + Leggings) — এটি চূড়ান্ত Fashion Garment নয়। চূড়ান্ত Editorial পোশাকের জন্য Licensed অথবা Custom (Blender) Asset প্রয়োজন — আপনার Feedback-এর পর সিদ্ধান্ত হবে।",
+    title: "Garment ও Fabric Motion",
+    body: "Model এখন Premium Evening Gown পরা (CC0)। গাউনের নিচের অংশে সূক্ষ্ম Procedural Sway আছে — এটি True Cloth Simulation নয়, সেভাবেই লেবেল করা। Lighting-এ PolyHaven-এর CC0 Studio HDRI ব্যবহার করা হয়েছে।",
   },
   {
     icon: Scale,
     title: "Model Source ও License",
-    body: "CC0 1.0 (সম্পূর্ণ মুক্ত ব্যবহারযোগ্য) — mint.gg-এর Clothed Female Base Mesh। Attribution প্রয়োজন নেই, তবু স্বচ্ছতার জন্য docs/ASSETS.md-এ Source উল্লেখ করা আছে। কোনো Paid Asset কেনা হয়নি।",
+    body: "Model ও HDRI দুটোই CC0 1.0 — mint.gg (Woman in Evening Gown) ও PolyHaven (Studio Small 09 HDRI)। Attribution প্রয়োজন নেই, তবু স্বচ্ছতার জন্য docs/ASSETS.md-এ Source উল্লেখ করা আছে। কোনো Paid Asset কেনা হয়নি।",
   },
 ] as const;
 
@@ -202,18 +201,7 @@ export default function HeroSection() {
           RUPVELLE
         </span>
 
-        {/* header */}
-        <header className="absolute inset-x-0 top-0 z-30 flex items-center justify-between px-6 py-6 lg:px-12">
-          <span className="font-display text-2xl font-semibold tracking-[0.35em] text-maroon">
-            RUPVELLE
-          </span>
-          <span className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-white/70 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.22em] text-maroon backdrop-blur">
-            <Sparkles className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
-            Phase 2 · 3D Hero Prototype
-          </span>
-        </header>
-
-        <div className="relative z-10 mx-auto grid min-h-svh max-w-7xl items-center gap-10 px-6 pb-20 pt-32 lg:grid-cols-[1.05fr_1fr] lg:px-12 lg:pt-24">
+        <div className="relative z-10 mx-auto grid min-h-svh max-w-7xl items-center gap-10 px-6 pb-20 pt-16 lg:grid-cols-[1.05fr_1fr] lg:px-12 lg:pt-10">
           {/* copy */}
           <div className="hero-copy max-w-xl">
             <p className="hero-reveal inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.35em] text-gold">
@@ -229,8 +217,8 @@ export default function HeroSection() {
               <strong className="font-semibold text-charcoal">
                 Mouse নাড়ান, Touch Drag করুন, Scroll করুন
               </strong>
-              ; ক্যামেরা ও Model আপনার সাথে সাথে সাড়া দেবে। এটি একটি
-              Prototype — চূড়ান্ত Homepage এর পরের ধাপে আসবে।
+              ; ক্যামেরা ও Model আপনার সাথে সাথে সাড়া দেবে।
+              নিচের Collection ও Shop দেখুন — Demo Cart/Wishlist পরীক্ষা করতে পারবেন।
             </p>
 
             <div className="hero-reveal mt-9 flex flex-wrap items-center gap-4">
@@ -242,7 +230,7 @@ export default function HeroSection() {
                 <ArrowDown className="h-4 w-4" aria-hidden="true" />
               </a>
               <span className="text-xs font-semibold uppercase tracking-[0.2em] text-charcoal/55">
-                19,096 Triangles · 1.29 MB GLB · CC0
+                19,030 Triangles · 773 KB Draco GLB · CC0
               </span>
             </div>
           </div>
@@ -251,7 +239,7 @@ export default function HeroSection() {
           <div className="hero-reveal relative h-[54svh] min-h-[380px] lg:h-[76svh]">
             <div
               aria-hidden="true"
-              className="absolute inset-x-5 bottom-6 top-2 rounded-t-[999px] bg-gradient-to-b from-maroon to-[#5d1d38] shadow-2xl shadow-maroon/30 sm:inset-x-12"
+              className="absolute inset-x-5 bottom-6 top-2 rounded-t-[999px] bg-gradient-to-b from-[#f3e9d7] via-beige to-[#d9c9a8] shadow-2xl shadow-maroon/20 sm:inset-x-12"
             />
             <div className="absolute inset-x-5 bottom-6 top-2 overflow-hidden rounded-t-[999px] border border-gold/40 shadow-2xl shadow-maroon/25 sm:inset-x-12">
               {use3d ? (
@@ -318,14 +306,11 @@ export default function HeroSection() {
           </div>
 
           <p className="mt-10 rounded-2xl border border-gold/50 bg-beige/50 px-6 py-5 text-sm leading-relaxed text-charcoal/80">
-            <strong className="font-semibold text-maroon">
-              পরবর্তী সিদ্ধান্ত (আপনার Feedback-এর পর):
-            </strong>{" "}
-            চূড়ান্ত গারমেন্টের দিক (এই Prototype-এর Fallback ছবির মতো
-            Maroon Three-Piece Editorial লুক) ও Asset পথ — (ক) Licensed
-            Premium Model কেনা, (খ) Blender-এ Custom তৈরি, অথবা (গ)
-            বর্তমান CC0 Model-কেই উন্নত করে এগোনো। কোনো Paid Asset
-            কেনার আগে অবশ্যই আপনার অনুমতি নেওয়া হবে।
+            <strong className="font-semibold text-maroon">স্বচ্ছতা নোট:</strong>{" "}
+            Hero Model-টি CC0 Evening Gown (Draco-compressed)। Fabric
+            Movement Procedural Sway মাত্র — True Cloth Simulation নয়।
+            নিচের Shop পণ্যগুলো Demo; আসল Products, Cart Checkout ও
+            অর্ডার Backend API (MongoDB) চালু হলে সক্রিয় হবে।
           </p>
         </div>
       </section>
@@ -335,7 +320,7 @@ export default function HeroSection() {
           RUPVELLE
         </p>
         <p className="mt-1 text-[11px] uppercase tracking-[0.3em] text-charcoal/50">
-          Wear Your Grace · Phase 2 Prototype
+          Wear Your Grace · Prototype
         </p>
       </footer>
     </>

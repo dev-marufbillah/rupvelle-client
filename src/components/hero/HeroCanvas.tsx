@@ -22,7 +22,8 @@ import { useGLTF, ContactShadows } from "@react-three/drei";
 import * as THREE from "three";
 import { HeroFallbackImage } from "./HeroFallbackImage";
 
-export const HERO_MODEL_URL = "/models/clothed-female-base-mesh.glb";
+export const HERO_MODEL_URL = "/models/woman-evening-gown.glb";
+const DRACO_DECODER_URL = "https://www.gstatic.com/draco/versioned/decoders/1.5.7/";
 
 export interface ScrollProgress {
   current: number;
@@ -230,4 +231,4 @@ export default function HeroCanvas({
 }
 
 // Warm the GLB cache once this module is loaded on the client.
-useGLTF.preload(HERO_MODEL_URL);
+useGLTF.preload(HERO_MODEL_URL, DRACO_DECODER_URL);

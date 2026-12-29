@@ -30,4 +30,21 @@
   .font-display {
     font-family: var(--font-cormorant), "Playfair Display", Georgia, serif;
   }
+  .animate-marquee {
+    animation: marquee 26s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .animate-marquee {
+      animation: none;
+    }
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
