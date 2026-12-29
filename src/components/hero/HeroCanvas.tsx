@@ -1,28 +1,32 @@
 "use client";
 
 /**
- * RUPVELLE 3D Hero — real-time GLB fashion model (Phase 2 prototype).
+ * RUPVELLE 3D Hero canvas — "One Grace. Five Moods."
  *
- * Asset: clothed-female-base-mesh.glb — CC0 1.0 (mint.gg / see docs/ASSETS.md).
- * 19,096 triangles, ~1.3 MB. NOT Draco/KTX2 compressed yet — that optimisation
- * step happens once the final garment asset is approved (see Phase 2 report).
+ * Five CC0 mint.gg fashion models (see docs/ASSETS.md), all
+ * Draco-compressed. Switching sets cross-swaps the GLB with a gentle
+ * scale/turn-in entrance; the backdrop colour change is handled in
+ * HeroSection (CSS layer cross-fade), polaroid cards in HTML.
  *
- * Interactions:
- *  - Slow turntable rotation + subtle sway ("breathing") when motion is allowed
- *  - Pointer parallax camera (mouse move / touch drag via R3F pointer)
- *  - Scroll-driven cinematic dolly-in via scrollProgress ref (GSAP ScrollTrigger)
- *  - Reduced-motion: static model, demand-rendered frames only
- *  - Off-screen: frameloop paused via IntersectionObserver in HeroSection
+ * Motion honesty: the skirt sway is a procedural vertex-shader wave
+ * weighted toward the lower body. It is NOT cloth simulation.
+ *
+ * Performance:
+ *  - Only the active GLB renders; the rest preload on idle.
+ *  - DPR capped at 1.8, rendering paused off-screen (frameloop).
+ *  - Reduced-motion: demand-rendered frames, no sway/turntable.
+ *  - Any WebGL/GLB failure falls back to the static editorial poster.
  */
 
 import { Component, Suspense, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useGLTF, ContactShadows } from "@react-three/drei";
+import { useGLTF, ContactShadows, Environment } from "@react-three/drei";
 import * as THREE from "three";
 import { HeroFallbackImage } from "./HeroFallbackImage";
+import { HERO_SETS } from "./hero-sets";
+import type { HeroSet } from "./hero-sets";
 
-export const HERO_MODEL_URL = "/models/woman-evening-gown.glb";
 const DRACO_DECODER_URL = "https://www.gstatic.com/draco/versioned/decoders/1.5.7/";
 
 export interface ScrollProgress {
@@ -30,11 +34,10 @@ export interface ScrollProgress {
 }
 
 /* ------------------------------------------------------------------ */
-/* Error boundary: any WebGL/GLB failure falls back to the static     */
-/* editorial image instead of breaking the page.                      */
+/* Error boundary → static poster fallback                            */
 /* ------------------------------------------------------------------ */
 class HeroErrorBoundary extends Component<
-  { children: ReactNode },
+  { children: ReactNode; fallback: ReactNode },
   { failed: boolean }
 > {
   state = { failed: false };
@@ -44,28 +47,49 @@ class HeroErrorBoundary extends Component<
   }
 
   componentDidCatch(): void {
-    // Intentionally silent in production UI; fallback image is shown.
+    // Silent in production UI; the poster fallback is shown instead.
   }
 
   render(): ReactNode {
-    if (this.state.failed) return <HeroFallbackImage />;
+    if (this.state.failed) return this.props.fallback;
     return this.props.children;
   }
 }
 
 /* ------------------------------------------------------------------ */
-/* The model: gentle turntable + sway (skinned cloth sim needs a      */
-/* rigged garment asset — documented limitation, not faked here).     */
+/* One set's model with entrance transition + procedural sway         */
 /* ------------------------------------------------------------------ */
 function FashionModel({
+  set,
   scrollProgress,
   reducedMotion,
+  onReady,
 }: {
+  set: HeroSet;
   scrollProgress: ScrollProgress;
   reducedMotion: boolean;
+  onReady: (url: string) => void;
 }) {
-  const { scene } = useGLTF(HERO_MODEL_URL);
-  const group = useRef<THREE.Group>(null);
+  const { scene } = useGLTF(set.modelUrl, DRACO_DECODER_URL);
+  const inner = useRef<THREE.Group>(null);
+  const outer = useRef<THREE.Group>(null);
+  const uTime = useRef({ value: 0 });
+  // Per-model fit: normalized so every set stands ~2.8 units tall with
+  // feet at the ground plane, regardless of raw GLB bounds.
+  const fit = useRef({ s: 1.5, yOff: 0.95 });
+  const startAt = useRef<number | null>(null);
+  const readyFired = useRef(false);
+
+  // Reset the entrance animation whenever the set changes.
+  useEffect(() => {
+    startAt.current = null;
+  }, [set.modelUrl]);
+
+  useEffect(() => {
+    const box = new THREE.Box3().setFromObject(scene);
+    const h = Math.max(0.001, box.max.y - box.min.y);
+    fit.current = { s: 2.8 / h, yOff: -box.min.y };
+  }, [scene]);
 
   useEffect(() => {
     scene.traverse((obj) => {
@@ -75,28 +99,67 @@ function FashionModel({
         if (mat && "roughness" in mat) {
           mat.roughness = 0.82;
           mat.metalness = 0;
+          const timeUniform = uTime.current;
+          mat.onBeforeCompile = (shader) => {
+            shader.uniforms.uTime = timeUniform;
+            shader.vertexShader =
+              "uniform float uTime;\n" +
+              shader.vertexShader.replace(
+                "#include <begin_vertex>",
+                [
+                  "#include <begin_vertex>",
+                  "float swayW = 1.0 - smoothstep(-0.95, 0.05, transformed.y);",
+                  "float swayPh = uTime * 1.6 + transformed.y * 2.2;",
+                  "transformed.x += sin(swayPh) * swayW * 0.018;",
+                  "transformed.z += cos(swayPh * 0.83) * swayW * 0.012;",
+                ].join("\n"),
+              );
+          };
+          mat.needsUpdate = true;
         }
       }
     });
   }, [scene]);
 
   useFrame((state) => {
-    const g = group.current;
-    if (!g || reducedMotion) return;
+    // First rendered frame for this model → fade the poster out.
+    if (!readyFired.current) {
+      readyFired.current = true;
+      onReady(set.modelUrl);
+    }
     const t = state.clock.getElapsedTime();
-    // Slow turntable: one full revolution ≈ 52s, plus a soft sway.
-    g.rotation.y = -0.35 + t * 0.12 + Math.sin(t * 0.4) * 0.05;
-    // Subtle "breathing" life — deliberately small so it never looks haunted.
-    g.position.y = Math.sin(t * 0.85) * 0.008;
-    // Scroll progress adds a slight extra turn as the camera dollies in.
-    g.rotation.y += scrollProgress.current * 0.35;
+    if (startAt.current === null) startAt.current = t;
+    const elapsed = t - startAt.current;
+    const p = reducedMotion ? 1 : Math.min(1, elapsed / 0.9);
+    const ease = 1 - Math.pow(1 - p, 3);
+
+    if (outer.current) {
+      const s = fit.current.s * (0.92 + 0.08 * ease);
+      outer.current.scale.set(s, s, s);
+    }
+    const g = inner.current;
+    if (!g) return;
+    if (reducedMotion) {
+      g.rotation.y = -0.3;
+      g.position.y = fit.current.yOff;
+      return;
+    }
+    uTime.current.value = t;
+    // Gentle front-biased oscillation (never turns fully away) +
+    // entrance turn-in + scroll-linked turn.
+    g.rotation.y =
+      -0.3 +
+      Math.sin(t * 0.11) * 0.5 +
+      Math.sin(t * 0.4) * 0.04 +
+      (1 - ease) * -0.6 +
+      scrollProgress.current * 0.35;
+    g.position.y = fit.current.yOff + Math.sin(t * 0.85) * 0.008;
   });
 
-  // Model local bounds: minY ≈ -0.947, height ≈ 1.903 → outer offset puts
-  // feet at y=0, scale 1.5 gives a ~2.85 unit tall figure.
+  // All set models share bounds: minY ≈ -0.95, height ≈ 1.90.
   return (
-    <group position={[0, 1.42, 0]} scale={1.5}>
-      <group ref={group}>
+    <group ref={outer} position={[0, 0.02, 0]} scale={1.5}>
+      <group ref={inner}>
         <primitive object={scene} />
       </group>
     </group>
@@ -104,7 +167,7 @@ function FashionModel({
 }
 
 /* ------------------------------------------------------------------ */
-/* Camera rig: pointer parallax + GSAP scroll dolly.                  */
+/* Camera rig: pointer parallax + GSAP scroll dolly                   */
 /* ------------------------------------------------------------------ */
 function CameraRig({
   scrollProgress,
@@ -119,7 +182,6 @@ function CameraRig({
   const target = useRef(new THREE.Vector3());
   const lookAt = useRef(new THREE.Vector3(0, 1.42, 0));
 
-  // In reduced-motion (demand) mode, re-render on user interaction only.
   useEffect(() => {
     if (!reducedMotion) return undefined;
     const redraw = () => invalidate();
@@ -136,7 +198,7 @@ function CameraRig({
     const p = scrollProgress.current;
     const tx = reducedMotion ? 0 : pointer.x * 0.7;
     const ty = 1.58 + (reducedMotion ? 0 : pointer.y * 0.32);
-    const tz = 5.4 - p * 1.7; // cinematic dolly-in on scroll
+    const tz = 5.7 - p * 1.9;
     target.current.set(tx, ty, tz);
     camera.position.lerp(target.current, 0.05);
     camera.lookAt(lookAt.current);
@@ -146,46 +208,61 @@ function CameraRig({
 }
 
 /* ------------------------------------------------------------------ */
-/* Canvas wrapper with poster cross-fade + error fallback.            */
+/* Canvas wrapper                                                     */
 /* ------------------------------------------------------------------ */
 export default function HeroCanvas({
+  set,
   scrollProgress,
   reducedMotion,
   active,
 }: {
+  set: HeroSet;
   scrollProgress: ScrollProgress;
   reducedMotion: boolean;
   active: boolean;
 }) {
-  const [ready, setReady] = useState(false);
+  // Poster stays until the active set's model has rendered its first
+  // frame. (Canvas onCreated fires before the GLB resolves and races
+  // with the set-change reset, so readiness is signalled per-model.)
+  const [readyUrl, setReadyUrl] = useState<string | null>(null);
+  const ready = readyUrl === set.modelUrl;
+
+  // Preload the remaining set models on idle so switching is instant.
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      for (const s of HERO_SETS) useGLTF.preload(s.modelUrl, DRACO_DECODER_URL);
+    }, 2500);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  const fallback = <HeroFallbackImage src={set.posterSrc} alt={set.posterAlt} priority />;
 
   return (
-    <HeroErrorBoundary>
+    <HeroErrorBoundary fallback={fallback}>
       <div className="relative h-full w-full">
-        {/* Poster (same arch composition) — visible until first 3D frame */}
         <div
           aria-hidden="true"
           className={`absolute inset-0 transition-opacity duration-700 ${
             ready ? "pointer-events-none opacity-0" : "opacity-100"
           }`}
         >
-          <HeroFallbackImage />
+          <HeroFallbackImage src={set.posterSrc} alt={set.posterAlt} priority />
         </div>
 
         <Canvas
           shadows
           dpr={[1, 1.8]}
-          camera={{ position: [0, 1.58, 5.4], fov: 36, near: 0.1, far: 60 }}
+          camera={{ position: [0, 1.58, 5.7], fov: 36, near: 0.1, far: 60 }}
           gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
           frameloop={reducedMotion ? "demand" : active ? "always" : "never"}
-          onCreated={() => setReady(true)}
           className={
             ready ? "opacity-100 transition-opacity duration-700" : "opacity-0"
           }
-          aria-label="Interactive 3D fashion model — move your pointer or drag to explore"
+          aria-label={
+            "Interactive 3D fashion model wearing " + set.name + " — move your pointer or drag to explore"
+          }
           role="img"
         >
-          {/* Premium lighting: soft ivory key, deep-maroon fill, gold rim */}
           <ambientLight intensity={0.55} color="#F8F5EF" />
           <directionalLight
             position={[3.5, 5, 4]}
@@ -203,10 +280,20 @@ export default function HeroCanvas({
           />
           <pointLight position={[-2.5, 1.6, 2.5]} intensity={6} color="#E8DED0" />
 
+          <Environment files="/hdri/studio.exr" environmentIntensity={0.45} />
+
+          <mesh position={[0, 1.85, -1.5]}>
+            <torusGeometry args={[1.55, 0.014, 16, 160]} />
+            <meshStandardMaterial color="#C6A15B" metalness={0.9} roughness={0.28} />
+          </mesh>
+
           <Suspense fallback={null}>
             <FashionModel
+              key={set.modelUrl}
+              set={set}
               scrollProgress={scrollProgress}
               reducedMotion={reducedMotion}
+              onReady={(url) => setReadyUrl(url)}
             />
           </Suspense>
 
@@ -214,7 +301,7 @@ export default function HeroCanvas({
             position={[0, 0.02, 0]}
             scale={11}
             blur={2.6}
-            opacity={0.38}
+            opacity={0.42}
             far={3.2}
             resolution={512}
             color="#4A1428"
@@ -229,6 +316,3 @@ export default function HeroCanvas({
     </HeroErrorBoundary>
   );
 }
-
-// Warm the GLB cache once this module is loaded on the client.
-useGLTF.preload(HERO_MODEL_URL, DRACO_DECODER_URL);

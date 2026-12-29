@@ -1,16 +1,24 @@
 "use client";
 
 /**
- * Static editorial fallback for the 3D hero.
+ * Static editorial fallback for the 3D hero (per-set poster).
  * Used on: weak devices, WebGL failure, reduced-motion preference,
- * and as the instant poster while the GLB streams in.
- * Image: AI-generated editorial visual (public/images/hero-fallback.jpg).
+ * and as the instant poster while a set's GLB streams in.
+ * Images: project-owned generated editorial visuals.
  */
 
 import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 
-export function HeroFallbackImage({ priority = false }: { priority?: boolean }) {
+export function HeroFallbackImage({
+  priority = false,
+  src = "/images/hero-fallback.jpg",
+  alt = "RUPVELLE editorial — model wearing a deep maroon embroidered three-piece outfit",
+}: {
+  priority?: boolean;
+  src?: string;
+  alt?: string;
+}) {
   const reducedMotion = useReducedMotion();
 
   return (
@@ -26,17 +34,17 @@ export function HeroFallbackImage({ priority = false }: { priority?: boolean }) 
         }
       >
         <Image
-          src="/images/hero-fallback.jpg"
-          alt="RUPVELLE editorial — model wearing a deep maroon embroidered three-piece outfit with gold detailing against an ivory studio background with a maroon arch"
+          src={src}
+          alt={alt}
           fill
           priority={priority}
-          sizes="(max-width: 1024px) 100vw, 50vw"
+          sizes="(max-width: 1024px) 100vw, 60vw"
           className="object-cover object-center"
         />
       </motion.div>
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-t from-ivory/25 via-transparent to-transparent"
+        className="absolute inset-0 bg-gradient-to-t from-white/20 via-transparent to-transparent"
       />
     </div>
   );
