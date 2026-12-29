@@ -404,6 +404,7 @@ export default function OrbitHero() {
   const items = category.items;
   const item = items[activeIndex] ?? items[0];
   const itemKey = category.id + "-" + item.id;
+  const isDetailCategory = category.id !== "women" && category.id !== "men";
 
   useEffect(() => {
     itemsCountRef.current = items.length;
@@ -582,7 +583,12 @@ export default function OrbitHero() {
         </svg>
 
         {/* headline — behind the model */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-[4] px-6 pt-10 text-center sm:pt-12">
+        <div
+          className={
+            "pointer-events-none absolute inset-x-0 top-0 px-6 pt-10 text-center sm:pt-12 " +
+            (isDetailCategory ? "z-[15]" : "z-[4]")
+          }
+        >
           <motion.p
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
