@@ -20,6 +20,7 @@ import {
 } from "react";
 import type { ReactNode } from "react";
 import { DEMO_PRODUCTS } from "@/data/demo-products";
+import { HERO_SET_PRODUCTS } from "@/components/hero/hero-sets";
 import type { DemoProduct } from "@/data/demo-products";
 
 export interface CartItem {
@@ -143,7 +144,9 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     let count = 0;
     let total = 0;
     for (const item of cartItems) {
-      const product = DEMO_PRODUCTS.find((p) => p.id === item.productId);
+      const product =
+        DEMO_PRODUCTS.find((p) => p.id === item.productId) ??
+        HERO_SET_PRODUCTS.find((p) => p.id === item.productId);
       count += item.qty;
       if (product) total += product.priceBdt * item.qty;
     }

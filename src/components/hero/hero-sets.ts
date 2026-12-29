@@ -2,10 +2,19 @@
  * RUPVELLE "One Grace. Five Moods." hero sets.
  *
  * Inspired by the reference the project owner provided (outfit sets
- * that switch the whole look + backdrop colour in one tap). Each set
- * is a separate CC0 mint.gg model (see docs/ASSETS.md) — different
- * garments, same model family. All GLBs are Draco-compressed.
+ * that switch the whole look + backdrop colour in one tap, selected
+ * from small cards orbiting the model). Each set is a separate CC0
+ * mint.gg model (see docs/ASSETS.md) — different garments, same model
+ * family. All GLBs are Draco-compressed. All copy/prices here are
+ * Rupvelle's own Demo data.
  */
+
+import type { DemoProduct } from "@/data/demo-products";
+
+export interface HeroPiece {
+  label: string;
+  priceBdt: number;
+}
 
 export interface HeroSet {
   id: string;
@@ -16,11 +25,16 @@ export interface HeroSet {
   /** CSS gradient stops for the stage backdrop (light pastels). */
   bgFrom: string;
   bgTo: string;
-  /** Selector dot colour. */
+  /** Selector dot / accent colour. */
   dot: string;
-  priceLabel: string;
-  includes: string[];
-  polaroids: { src: string; alt: string; caption: string }[];
+  /** Colour name used as the default cart variant. */
+  colorName: string;
+  /** Total set price in BDT (matches the sum of pieces). Demo data. */
+  price: number;
+  /** One-line Rupvelle-written description shown under the set name. */
+  description: string;
+  /** Individual pieces shown in the "Now Wearing" card. */
+  pieces: HeroPiece[];
 }
 
 export const HERO_SETS: HeroSet[] = [
@@ -29,16 +43,17 @@ export const HERO_SETS: HeroSet[] = [
     name: "The Sky Set",
     modelUrl: "/models/set-sky.glb",
     posterSrc: "/images/sky-poster.jpg",
-    posterAlt: "Model wearing a sage embroidered kurti against a pale sky-blue studio backdrop",
+    posterAlt: "Model wearing a sky-blue embroidered long kurta with ivory trousers against a pale blue backdrop",
     bgFrom: "#D7E3EA",
     bgTo: "#B9CBD6",
     dot: "#7FA3B8",
-    priceLabel: "from ৳4,850",
-    includes: ["Tailored black blazer", "Sky-wash denim jeans", "Crisp white tee"],
-    polaroids: [
-      { src: "/images/women-kurti.jpg", alt: "Sage kurti piece", caption: "Sage Kurti" },
-      { src: "/images/hero-fallback.jpg", alt: "Maroon three-piece piece", caption: "Three-Piece" },
-      { src: "/images/women-saree.jpg", alt: "Maroon silk saree piece", caption: "Silk Saree" },
+    colorName: "Sky Blue",
+    price: 4850,
+    description: "A tailored black blazer, sky-wash denim and a crisp white tee — city polish, Rupvelle style.",
+    pieces: [
+      { label: "Tailored black blazer", priceBdt: 2450 },
+      { label: "Sky-wash denim jeans", priceBdt: 1850 },
+      { label: "Crisp white tee", priceBdt: 550 },
     ],
   },
   {
@@ -46,16 +61,17 @@ export const HERO_SETS: HeroSet[] = [
     name: "The Terracotta Set",
     modelUrl: "/models/set-terracotta.glb",
     posterSrc: "/images/women-saree.jpg",
-    posterAlt: "Model in warm terracotta tones against a peach studio backdrop",
+    posterAlt: "Model wearing a deep maroon silk saree with gold border in warm studio light",
     bgFrom: "#F5E3CE",
     bgTo: "#EBCDB0",
     dot: "#C47B4A",
-    priceLabel: "from ৳3,250",
-    includes: ["Flowing maxi silhouette", "Earthy woven texture", "Relaxed drape"],
-    polaroids: [
-      { src: "/images/women-gown-product.jpg", alt: "Crimson gown piece", caption: "Evening Gown" },
-      { src: "/images/men-polo.jpg", alt: "Maroon polo piece", caption: "Knit Polo" },
-      { src: "/images/hero-fallback.jpg", alt: "Embroidered three-piece piece", caption: "Embroidered Set" },
+    colorName: "Terracotta",
+    price: 3250,
+    description: "A flowing terracotta maxi with a handwoven sash and leather sandals, made for golden hour.",
+    pieces: [
+      { label: "Terracotta maxi dress", priceBdt: 2450 },
+      { label: "Handwoven waist sash", priceBdt: 450 },
+      { label: "Leather sandals", priceBdt: 350 },
     ],
   },
   {
@@ -67,12 +83,13 @@ export const HERO_SETS: HeroSet[] = [
     bgFrom: "#F7ECD9",
     bgTo: "#EAD9BE",
     dot: "#A31621",
-    priceLabel: "from ৳12,500",
-    includes: ["Floor-length gown", "Liquid-satin sheen", "Editorial drape"],
-    polaroids: [
-      { src: "/images/hero-fallback.jpg", alt: "Maroon three-piece piece", caption: "Three-Piece" },
-      { src: "/images/men-panjabi.jpg", alt: "Ivory panjabi piece", caption: "Panjabi" },
-      { src: "/images/women-saree.jpg", alt: "Silk saree piece", caption: "Silk Saree" },
+    colorName: "Crimson",
+    price: 12500,
+    description: "A floor-length crimson satin gown with a gold-frame clutch and heels for evening occasions.",
+    pieces: [
+      { label: "Crimson satin gown", priceBdt: 10900 },
+      { label: "Gold-frame clutch", priceBdt: 950 },
+      { label: "Satin heels", priceBdt: 650 },
     ],
   },
   {
@@ -80,16 +97,17 @@ export const HERO_SETS: HeroSet[] = [
     name: "The Cocktail Set",
     modelUrl: "/models/set-cocktail.glb",
     posterSrc: "/images/cocktail-poster.jpg",
-    posterAlt: "Model wearing a maroon cocktail dress against a blush studio backdrop",
+    posterAlt: "Model wearing a deep-red cocktail midi dress holding a clutch against a blush studio backdrop",
     bgFrom: "#F6DFDA",
     bgTo: "#EBC6C0",
     dot: "#8E2A3C",
-    priceLabel: "from ৳5,450",
-    includes: ["Midi A-line cut", "Polished evening finish", "Classic clutch pairing"],
-    polaroids: [
-      { src: "/images/women-kurti.jpg", alt: "Kurti piece", caption: "Kurti" },
-      { src: "/images/hero-fallback.jpg", alt: "Three-piece piece", caption: "Three-Piece" },
-      { src: "/images/men-shirt.jpg", alt: "Charcoal shirt piece", caption: "Shirt" },
+    colorName: "Blush Red",
+    price: 5450,
+    description: "An A-line cocktail midi with a classic clutch — polished for dinner and celebrations.",
+    pieces: [
+      { label: "Cocktail midi dress", priceBdt: 4200 },
+      { label: "Evening clutch", priceBdt: 800 },
+      { label: "Classic heels", priceBdt: 450 },
     ],
   },
   {
@@ -97,16 +115,41 @@ export const HERO_SETS: HeroSet[] = [
     name: "The Summer Set",
     modelUrl: "/models/set-summer.glb",
     posterSrc: "/images/summer-poster.jpg",
-    posterAlt: "Model wearing a floral summer dress and straw hat against a sage backdrop",
+    posterAlt: "Model wearing a floral summer dress and straw hat against a sage green backdrop",
     bgFrom: "#E3EDDA",
     bgTo: "#CBDFC0",
     dot: "#7BA05B",
-    priceLabel: "from ৳2,850",
-    includes: ["Breezy floral print", "Playful puff sleeve", "Sun-ready palette"],
-    polaroids: [
-      { src: "/images/women-saree.jpg", alt: "Saree piece", caption: "Silk Saree" },
-      { src: "/images/women-kurti.jpg", alt: "Kurti piece", caption: "Kurti" },
-      { src: "/images/hero-fallback.jpg", alt: "Three-piece piece", caption: "Three-Piece" },
+    colorName: "Sage Floral",
+    price: 2850,
+    description: "A breezy floral sundress with a straw hat and crossbody bag for slow, sunny days.",
+    pieces: [
+      { label: "Floral summer dress", priceBdt: 1950 },
+      { label: "Straw sun hat", priceBdt: 450 },
+      { label: "Crossbody bag", priceBdt: 450 },
     ],
   },
 ];
+
+/** Short uppercase label for the orbiting selector cards, e.g. "SKY". */
+export function heroSetShortLabel(set: HeroSet): string {
+  return set.name.replace(/^The /, "").replace(/ Set$/, "").toUpperCase();
+}
+
+/** A hero set as a (Demo) cart product, so "Add to Bag" is real. */
+export function heroSetDemoProduct(set: HeroSet): DemoProduct {
+  return {
+    id: "hero-set-" + set.id,
+    name: set.name,
+    nameBn: set.name,
+    audience: "women",
+    category: "Hero Set",
+    priceBdt: set.price,
+    image: set.posterSrc,
+    imageAlt: set.posterAlt,
+    sizes: ["S", "M", "L", "XL"],
+    colors: [{ name: set.colorName, hex: set.dot }],
+    description: set.description + " (Demo পণ্য)",
+  };
+}
+
+export const HERO_SET_PRODUCTS: DemoProduct[] = HERO_SETS.map(heroSetDemoProduct);

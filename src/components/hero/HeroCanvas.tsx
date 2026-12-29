@@ -6,7 +6,7 @@
  * Five CC0 mint.gg fashion models (see docs/ASSETS.md), all
  * Draco-compressed. Switching sets cross-swaps the GLB with a gentle
  * scale/turn-in entrance; the backdrop colour change is handled in
- * HeroSection (CSS layer cross-fade), polaroid cards in HTML.
+ * HeroSection (CSS layer cross-fade), orbiting set cards + Now Wearing card in HTML.
  *
  * Motion honesty: the skirt sway is a procedural vertex-shader wave
  * weighted toward the lower body. It is NOT cloth simulation.

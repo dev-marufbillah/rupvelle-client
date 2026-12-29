@@ -11,6 +11,7 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { Info, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { DEMO_PRODUCTS, formatBdt } from "@/data/demo-products";
+import { HERO_SET_PRODUCTS } from "@/components/hero/hero-sets";
 import { useShop } from "@/store/shop-context";
 
 export default function CartDrawer() {
@@ -80,7 +81,9 @@ export default function CartDrawer() {
               <>
                 <ul className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
                   {cartItems.map((item, index) => {
-                    const product = DEMO_PRODUCTS.find((p) => p.id === item.productId);
+                    const product =
+                      DEMO_PRODUCTS.find((p) => p.id === item.productId) ??
+                      HERO_SET_PRODUCTS.find((p) => p.id === item.productId);
                     if (!product) return null;
                     return (
                       <li
