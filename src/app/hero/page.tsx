@@ -1,23 +1,26 @@
 import type { Metadata } from "next";
-import OrbitHero from "@/components/hero/OrbitHero";
+import RailShowcase from "@/components/hero/RailShowcase";
 import BagPopup from "@/components/hero/BagPopup";
 import { ShopProvider } from "@/store/shop-context";
 
 export const metadata: Metadata = {
-  title: "One Grace. Five Moods.",
+  title: "RUPVELLE — The Rail",
   description:
-    "RUPVELLE interactive outfit switcher — categories, orbit try-on flights, zoom details and bag. Demo preview.",
+    "RUPVELLE hanging-rail showcase: garments on hangers against a deep-green botanical wall — pick a colour, a size, and add it to your bag.",
 };
 
 /**
- * Standalone hero-only page (no navbar, no other sections) so the
- * orbit-carousel hero can be reviewed on its own. The main homepage
- * at "/" is unchanged.
+ * Standalone showcase page (/hero) — the reference-video experience
+ * full-screen: brass rail, swaying garment on a hanger, giant
+ * category word, colour swatches, size pills, and the maroon
+ * Rupvelle bag rising from the bottom on Add to bag.
  */
 export default function HeroPage() {
   return (
     <ShopProvider>
-      <OrbitHero />
+      <main className="bg-[#0B2E21]">
+        <RailShowcase />
+      </main>
       <BagPopup />
     </ShopProvider>
   );

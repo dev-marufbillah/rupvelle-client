@@ -24,7 +24,7 @@ export function ProductCard({ product, onQuickView }: CardProps) {
   const wishlisted = isWishlisted(product.id);
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-beige bg-white shadow-sm transition hover:shadow-xl hover:shadow-maroon/10">
+    <article className="group flex flex-col overflow-hidden rounded-xl border border-black/5 bg-[#FBF8F1] shadow-sm transition hover:shadow-xl hover:shadow-black/25">
       <div className="relative aspect-[3/4] overflow-hidden bg-beige/50">
         <Image
           src={product.image}
@@ -86,10 +86,10 @@ export function ProductCard({ product, onQuickView }: CardProps) {
           onClick={() =>
             addToCart(product, product.sizes[0] ?? "Free Size", product.colors[0]?.name ?? "Default")
           }
-          className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-maroon py-3 text-xs font-bold uppercase tracking-[0.18em] text-ivory transition hover:bg-gold hover:text-maroon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-maroon"
+          className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#7A1E2B] py-3 text-[13px] font-semibold text-[#F7F3EA] transition hover:bg-[#93253A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1E2B]"
         >
           <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-          Add to Cart
+          Add to bag
         </button>
       </div>
     </article>
@@ -140,7 +140,7 @@ export function QuickViewModal({ product, onClose }: QuickViewProps) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[70] flex items-end justify-center bg-maroon/60 p-0 backdrop-blur-sm sm:items-center sm:p-6"
+          className="fixed inset-0 z-[70] flex items-end justify-center bg-[#06231A]/70 p-0 backdrop-blur-sm sm:items-center sm:p-6"
           onClick={onClose}
           role="presentation"
         >

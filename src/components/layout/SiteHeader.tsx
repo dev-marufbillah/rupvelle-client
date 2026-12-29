@@ -1,5 +1,11 @@
 "use client";
 
+/**
+ * Site header — restyled to the reference video's deep-green boutique
+ * theme (dark green bar, ivory wordmark, bag with count). Cart and
+ * wishlist behaviour is unchanged (shop context).
+ */
+
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Heart, Menu, ShoppingBag, X } from "lucide-react";
@@ -17,7 +23,7 @@ const NAV_LINKS = [
 function CountBadge({ count }: { count: number }) {
   if (count <= 0) return null;
   return (
-    <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-bold text-maroon">
+    <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#C6A15B] px-1 text-[10px] font-bold text-[#0B2E21]">
       {count}
     </span>
   );
@@ -29,18 +35,18 @@ export default function SiteHeader() {
 
   return (
     <>
-      <div className="bg-maroon px-4 py-2 text-center text-[11px] font-bold uppercase tracking-[0.25em] text-ivory">
+      <div className="bg-[#06231A] px-4 py-2 text-center text-[10px] font-bold uppercase tracking-[0.25em] text-[#F7F3EA]/75">
         New Season Editorial · সারাদেশে Cash on Delivery
-        <span className="ml-2 rounded-full bg-gold px-2 py-0.5 text-[9px] font-bold text-maroon">
+        <span className="ml-2 rounded-full bg-[#C6A15B] px-2 py-0.5 text-[9px] font-bold text-[#0B2E21]">
           Demo Preview
         </span>
       </div>
 
-      <header className="sticky top-0 z-40 border-b border-beige bg-ivory/90 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0B2E21]/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 lg:px-12">
           <a
             href="#top"
-            className="font-display text-2xl font-semibold tracking-[0.35em] text-maroon"
+            className="font-display text-2xl font-semibold tracking-[0.35em] text-[#F7F3EA]"
             aria-label="RUPVELLE — Home"
           >
             RUPVELLE
@@ -51,7 +57,7 @@ export default function SiteHeader() {
               <a
                 key={link.label}
                 href={link.href}
-                className="text-xs font-bold uppercase tracking-[0.2em] text-charcoal/75 transition hover:text-maroon"
+                className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#F7F3EA]/75 transition hover:text-[#C6A15B]"
               >
                 {link.label}
               </a>
@@ -62,7 +68,7 @@ export default function SiteHeader() {
             <a
               href="#featured-products"
               aria-label={"Wishlist, " + wishlist.length + " items"}
-              className="relative rounded-full p-2.5 text-maroon transition hover:bg-beige/70"
+              className="relative rounded-full p-2.5 text-[#F7F3EA]/85 transition hover:bg-white/10 hover:text-white"
             >
               <Heart className="h-5 w-5" aria-hidden="true" />
               <CountBadge count={wishlist.length} />
@@ -71,7 +77,7 @@ export default function SiteHeader() {
               type="button"
               onClick={() => setCartOpen(true)}
               aria-label={"Cart, " + cartCount + " items — open cart"}
-              className="relative rounded-full p-2.5 text-maroon transition hover:bg-beige/70"
+              className="relative rounded-full p-2.5 text-[#F7F3EA]/85 transition hover:bg-white/10 hover:text-white"
             >
               <ShoppingBag className="h-5 w-5" aria-hidden="true" />
               <CountBadge count={cartCount} />
@@ -81,7 +87,7 @@ export default function SiteHeader() {
               onClick={() => setMenuOpen((v) => !v)}
               aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}
-              className="rounded-full p-2.5 text-maroon transition hover:bg-beige/70 lg:hidden"
+              className="rounded-full p-2.5 text-[#F7F3EA]/85 transition hover:bg-white/10 hover:text-white lg:hidden"
             >
               {menuOpen ? (
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -100,7 +106,7 @@ export default function SiteHeader() {
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.25 }}
-              className="overflow-hidden border-t border-beige lg:hidden"
+              className="overflow-hidden border-t border-white/10 bg-[#0B2E21] lg:hidden"
             >
               <ul className="space-y-1 px-6 py-4">
                 {NAV_LINKS.map((link) => (
@@ -108,7 +114,7 @@ export default function SiteHeader() {
                     <a
                       href={link.href}
                       onClick={() => setMenuOpen(false)}
-                      className="block rounded-lg px-3 py-2.5 text-sm font-bold uppercase tracking-[0.2em] text-charcoal/80 transition hover:bg-beige/60 hover:text-maroon"
+                      className="block rounded-lg px-3 py-2.5 text-sm font-bold uppercase tracking-[0.2em] text-[#F7F3EA]/85 transition hover:bg-white/10 hover:text-white"
                     >
                       {link.label}
                     </a>

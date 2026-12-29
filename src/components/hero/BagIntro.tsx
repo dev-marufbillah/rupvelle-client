@@ -28,7 +28,7 @@ interface BagIntroProps {
  * white rope handles with dark eyelets, gold diamond "R" emblem,
  * RUPVELLE / WEAR YOUR GRACE / rupvelle.com in gold, and the subtle
  * gold chevron at the right edge. */
-function RupvelleBag() {
+export function RupvelleBag() {
   return (
     <svg viewBox="0 0 520 470" className="w-full drop-shadow-2xl" aria-hidden="true">
       <defs>

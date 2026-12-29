@@ -25,6 +25,7 @@ import { DEMO_PRODUCTS } from "@/data/demo-products";
 import type { DemoProduct } from "@/data/demo-products";
 import { ProductCard, QuickViewModal } from "@/components/shop/ProductCard";
 import { useShop } from "@/store/shop-context";
+import RailCollection from "@/components/home/RailCollection";
 
 /* ------------------------------------------------------------------ */
 
@@ -32,10 +33,12 @@ function SectionHeading({
   eyebrow,
   title,
   bn,
+  onDark = false,
 }: {
   eyebrow: string;
   title: string;
   bn?: string;
+  onDark?: boolean;
 }) {
   return (
     <div className="max-w-2xl">
@@ -43,10 +46,19 @@ function SectionHeading({
         <span aria-hidden="true" className="h-px w-10 bg-gold" />
         {eyebrow}
       </p>
-      <h2 className="font-display mt-4 text-4xl font-medium text-maroon md:text-5xl">
+      <h2
+        className={
+          "font-display mt-4 text-4xl font-medium md:text-5xl " +
+          (onDark ? "text-[#F7F3EA]" : "text-maroon")
+        }
+      >
         {title}
       </h2>
-      {bn ? <p className="mt-3 leading-relaxed text-charcoal/65">{bn}</p> : null}
+      {bn ? (
+        <p className={"mt-3 leading-relaxed " + (onDark ? "text-[#F7F3EA]/65" : "text-charcoal/65")}>
+          {bn}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -69,7 +81,7 @@ function Marquee() {
   ];
   const row = [...items, ...items];
   return (
-    <div className="overflow-hidden border-b border-beige bg-maroon py-3" aria-hidden="true">
+    <div className="overflow-hidden border-b border-black/20 bg-[#7A1E2B] py-3" aria-hidden="true">
       <div className="animate-marquee flex w-max whitespace-nowrap">
         {[0, 1].map((half) => (
           <span key={half} className="flex">
@@ -93,8 +105,9 @@ function Marquee() {
 
 function Collections() {
   return (
-    <section id="collections" className="mx-auto max-w-7xl px-6 py-20 lg:px-12 lg:py-24">
+    <section id="collections" className="mx-auto max-w-7xl px-6 py-20 text-[#F7F3EA] lg:px-12 lg:py-24">
       <SectionHeading
+        onDark
         eyebrow="Collections"
         title="Curated for Her & Him"
         bn="Women's ও Men's — দুটি সম্পূর্ণ জগৎ, একই RUPVELLE সিগনেচার: সংযত, প্রিমিয়াম, সময়জয়ী।"
@@ -202,8 +215,8 @@ function ShopSection({ onQuickView }: { onQuickView: (p: DemoProduct) => void })
       className={
         "rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-[0.15em] transition " +
         (audience === value
-          ? "bg-maroon text-ivory"
-          : "border border-beige bg-white text-charcoal/70 hover:border-gold")
+          ? "bg-[#F7F3EA] text-[#0B2E21]"
+          : "border border-white/25 bg-transparent text-[#F7F3EA]/75 hover:border-[#C6A15B] hover:text-white")
       }
     >
       {label}
@@ -211,30 +224,31 @@ function ShopSection({ onQuickView }: { onQuickView: (p: DemoProduct) => void })
   );
 
   return (
-    <section id="new-arrivals" className="bg-ivory px-6 py-20 lg:px-12 lg:py-24">
+    <section id="new-arrivals" className="px-6 py-20 lg:px-12 lg:py-24">
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <SectionHeading
+            onDark
             eyebrow="New Arrivals · Demo Preview"
             title="Just Landed"
             bn="এগুলো Demo পণ্য — আসল ক্যাটালগ, দাম ও স্টক Server API (Phase E) থেকে আসবে।"
           />
-          <span className="rounded-full border border-gold/60 bg-beige/60 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.18em] text-maroon">
+          <span className="rounded-full border border-[#C6A15B]/60 bg-white/5 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#C6A15B]">
             {products.length}টি পণ্য দেখানো হচ্ছে
           </span>
         </div>
 
         {/* toolbar: search + audience + sort (all functional on demo data) */}
-        <div className="mt-10 flex flex-col gap-4 rounded-2xl border border-beige bg-white p-4 shadow-sm lg:flex-row lg:items-center">
+        <div className="mt-10 flex flex-col gap-4 rounded-2xl border border-white/15 bg-white/[0.06] p-4 lg:flex-row lg:items-center">
           <label className="relative flex-1">
             <span className="sr-only">Search demo products</span>
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-charcoal/40" aria-hidden="true" />
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-[#F7F3EA]/50" aria-hidden="true" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search — নাম বা Category লিখুন (যেমন: saree, পাঞ্জাবি)"
-              className="w-full rounded-full border border-beige bg-ivory py-3 pl-11 pr-4 text-sm outline-none transition focus:border-gold focus:bg-white"
+              className="w-full rounded-full border border-white/20 bg-white/10 py-3 pl-11 pr-4 text-sm text-[#F7F3EA] outline-none transition placeholder:text-[#F7F3EA]/40 focus:border-[#C6A15B] focus:bg-white/15"
             />
           </label>
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by audience">
@@ -242,12 +256,12 @@ function ShopSection({ onQuickView }: { onQuickView: (p: DemoProduct) => void })
             {audienceBtn("women", "Women")}
             {audienceBtn("men", "Men")}
           </div>
-          <label className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.15em] text-charcoal/60">
+          <label className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.15em] text-[#F7F3EA]/60">
             Sort
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as SortKey)}
-              className="rounded-full border border-beige bg-ivory px-4 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-maroon outline-none focus:border-gold"
+              className="rounded-full border border-white/20 bg-[#0B2E21] px-4 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-[#F7F3EA] outline-none focus:border-[#C6A15B]"
               aria-label="Sort products"
             >
               <option value="featured">Featured</option>
@@ -259,7 +273,7 @@ function ShopSection({ onQuickView }: { onQuickView: (p: DemoProduct) => void })
         </div>
 
         {products.length === 0 ? (
-          <p className="mt-10 rounded-2xl border border-dashed border-beige bg-white px-6 py-14 text-center text-charcoal/60">
+          <p className="mt-10 rounded-2xl border border-dashed border-white/25 bg-white/5 px-6 py-14 text-center text-[#F7F3EA]/65">
             কোনো Demo পণ্য পাওয়া যায়নি — Search বদলে দেখুন।
           </p>
         ) : (
@@ -295,7 +309,7 @@ function EditorialBanner() {
           className="object-cover"
         />
       </motion.div>
-      <div className="absolute inset-0 bg-gradient-to-r from-maroon/75 via-maroon/25 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#06231A]/85 via-[#06231A]/35 to-transparent" />
       <div className="absolute inset-0 flex items-center">
         <div className="mx-auto w-full max-w-7xl px-6 lg:px-12">
           <motion.div {...fadeUp} transition={{ duration: 0.7 }} className="max-w-xl">
@@ -327,8 +341,9 @@ function EditorialBanner() {
 function FeaturedSection({ onQuickView }: { onQuickView: (p: DemoProduct) => void }) {
   const featured = DEMO_PRODUCTS.filter((p) => p.tag === "Featured");
   return (
-    <section id="featured-products" className="mx-auto max-w-7xl px-6 py-20 lg:px-12 lg:py-24">
+    <section id="featured-products" className="mx-auto max-w-7xl border-t border-white/10 px-6 py-20 text-[#F7F3EA] lg:px-12 lg:py-24">
       <SectionHeading
+        onDark
         eyebrow="Featured Products · Demo"
         title="Editor's Selection"
         bn="হাতে বেছে নেওয়া সিগনেচার পিস — Demo Preview।"
@@ -444,20 +459,21 @@ function BrandStory() {
   ] as const;
 
   return (
-    <section id="brand-story" className="mx-auto max-w-7xl px-6 py-20 lg:px-12 lg:py-24">
+    <section id="brand-story" className="mx-auto max-w-7xl border-t border-white/10 px-6 py-20 text-[#F7F3EA] lg:px-12 lg:py-24">
       <div className="grid items-center gap-12 lg:grid-cols-2">
         <motion.div {...fadeUp} transition={{ duration: 0.65 }}>
           <SectionHeading
+            onDark
             eyebrow="Brand Story"
             title="Wear Your Grace"
             bn="RUPVELLE শুরু বাংলাদেশের জন্য — কিন্তু ডিজাইনের মান আন্তর্জাতিক। আইভরি, গভীর মারুন আর নরম গোল্ডের প্যালেটে প্রতিটি কালেকশন সাজা হয় একটি করে এডিটোরিয়াল গল্প হিসেবে: সংযত, মার্জিত, আত্মবিশ্বাসী।"
           />
           <div className="mt-10 grid gap-5 sm:grid-cols-2">
             {values.map((v) => (
-              <div key={v.title} className="rounded-2xl border border-beige bg-white p-5 shadow-sm">
+              <div key={v.title} className="rounded-xl border border-white/10 bg-white/[0.06] p-5">
                 <v.icon className="h-6 w-6 text-gold" aria-hidden="true" />
-                <h3 className="font-display mt-3 text-xl font-semibold text-maroon">{v.title}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-charcoal/65">{v.body}</p>
+                <h3 className="font-display mt-3 text-xl font-semibold text-[#F7F3EA]">{v.title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-[#F7F3EA]/65">{v.body}</p>
               </div>
             ))}
           </div>
@@ -511,13 +527,13 @@ function Newsletter() {
   };
 
   return (
-    <section id="newsletter" className="border-t border-beige bg-beige/50 px-6 py-20 lg:px-12">
+    <section id="newsletter" className="border-t border-white/10 bg-[#06231A] px-6 py-20 text-[#F7F3EA] lg:px-12">
       <div className="mx-auto max-w-2xl text-center">
         <Mail className="mx-auto h-8 w-8 text-gold" aria-hidden="true" />
-        <h2 className="font-display mt-4 text-4xl font-medium text-maroon">
+        <h2 className="font-display mt-4 text-4xl font-medium text-[#F7F3EA]">
           Join the <span className="italic text-gold">Grace List</span>
         </h2>
-        <p className="mt-3 leading-relaxed text-charcoal/65">
+        <p className="mt-3 leading-relaxed text-[#F7F3EA]/70">
           নতুন কালেকশন ও প্রাইভেট সেলের খবর সবার আগে পেতে Email দিন।
         </p>
 
@@ -541,18 +557,18 @@ function Newsletter() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="min-w-0 flex-1 rounded-full border border-beige bg-white px-5 py-3.5 text-sm outline-none transition focus:border-gold"
+              className="min-w-0 flex-1 rounded-full border border-white/20 bg-white/10 px-5 py-3.5 text-sm text-[#F7F3EA] outline-none transition placeholder:text-[#F7F3EA]/40 focus:border-[#C6A15B]"
             />
             <button
               type="submit"
-              className="shrink-0 rounded-full bg-maroon px-6 py-3.5 text-xs font-bold uppercase tracking-[0.15em] text-ivory transition hover:bg-gold hover:text-maroon"
+              className="shrink-0 rounded-full bg-[#7A1E2B] px-6 py-3.5 text-xs font-bold uppercase tracking-[0.15em] text-ivory transition hover:bg-gold hover:text-maroon"
             >
               Subscribe
             </button>
           </form>
         )}
         {error ? (
-          <p role="alert" className="mt-3 text-sm font-semibold text-maroon">
+          <p role="alert" className="mt-3 text-sm font-semibold text-[#F7F3EA]">
             {error}
           </p>
         ) : null}
@@ -586,7 +602,7 @@ function Footer() {
   ] as const;
 
   return (
-    <footer className="bg-maroon px-6 pb-10 pt-16 text-ivory lg:px-12">
+    <footer className="bg-[#04180F] px-6 pb-10 pt-16 text-ivory lg:px-12">
       <div className="mx-auto max-w-7xl">
         <div className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
@@ -679,6 +695,7 @@ export default function HomeSections() {
   return (
     <>
       <Marquee />
+      <RailCollection />
       <Collections />
       <ShopSection onQuickView={setQuickView} />
       <EditorialBanner />

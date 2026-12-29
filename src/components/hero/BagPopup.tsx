@@ -41,7 +41,7 @@ export default function BagPopup() {
           role="presentation"
         >
           <div
-            className="absolute inset-0 bg-[#2E2115]/35 backdrop-blur-[7px]"
+            className="absolute inset-0 bg-[#06231A]/60 backdrop-blur-[7px]"
             onClick={() => setCartOpen(false)}
             aria-hidden="true"
           />
