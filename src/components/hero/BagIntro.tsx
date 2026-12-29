@@ -23,30 +23,28 @@ interface BagIntroProps {
   onDone: () => void;
 }
 
-/** Big realistic paper bag in the owner's photo style: kraft side
- * gusset, ribbon handles with gold grommets, printed circular
- * emblem and the RUPVELLE name on the front face. */
+/** The Rupvelle boutique bag, redrawn from the owner's own bag
+ * design: deep-maroon wide paper bag, darker maroon side gusset,
+ * white rope handles with dark eyelets, gold diamond "R" emblem,
+ * RUPVELLE / WEAR YOUR GRACE / rupvelle.com in gold, and the subtle
+ * gold chevron at the right edge. */
 function RupvelleBag() {
   return (
-    <svg viewBox="0 0 480 540" className="w-full drop-shadow-2xl" aria-hidden="true">
+    <svg viewBox="0 0 520 470" className="w-full drop-shadow-2xl" aria-hidden="true">
       <defs>
-        <linearGradient id="bag-paper" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#FFFEF8" />
-          <stop offset="55%" stopColor="#F6EEDC" />
-          <stop offset="100%" stopColor="#EBDFC6" />
+        <linearGradient id="bag-front" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#481326" />
+          <stop offset="45%" stopColor="#5E1C38" />
+          <stop offset="100%" stopColor="#3E1024" />
         </linearGradient>
-        <linearGradient id="bag-side" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#DBB982" />
-          <stop offset="100%" stopColor="#B98D55" />
+        <linearGradient id="bag-side" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#551A33" />
+          <stop offset="100%" stopColor="#2A0A18" />
         </linearGradient>
-        <linearGradient id="bag-rim" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#FFFDF6" />
-          <stop offset="100%" stopColor="#F1E6CF" />
-        </linearGradient>
-        <radialGradient id="bag-mouth" cx="0.5" cy="0.5" r="0.55">
-          <stop offset="0%" stopColor="#17100B" />
-          <stop offset="70%" stopColor="#2B2016" />
-          <stop offset="100%" stopColor="#4A3826" />
+        <radialGradient id="bag-mouth" cx="0.5" cy="0.5" r="0.6">
+          <stop offset="0%" stopColor="#0D0207" />
+          <stop offset="75%" stopColor="#1E060F" />
+          <stop offset="100%" stopColor="#2E0B1A" />
         </radialGradient>
         <filter id="bag-blur" x="-40%" y="-40%" width="180%" height="180%">
           <feGaussianBlur stdDeviation="10" />
@@ -54,103 +52,112 @@ function RupvelleBag() {
       </defs>
 
       {/* soft floor shadow */}
-      <ellipse cx="240" cy="512" rx="165" ry="16" fill="#000000" opacity="0.28" filter="url(#bag-blur)" />
+      <ellipse cx="245" cy="452" rx="180" ry="15" fill="#000000" opacity="0.30" filter="url(#bag-blur)" />
 
-      {/* back ribbon handle (tucked into the opening) */}
-      <path
-        d="M178 154 C178 66, 318 66, 318 154"
-        fill="none"
-        stroke="#3A1220"
-        strokeWidth="12"
-        strokeLinecap="round"
-      />
+      {/* back rope handle — two humps peeking above the opening */}
+      <path d="M240 142 C255 92, 285 92, 298 142" fill="none" stroke="#F3ECDC" strokeWidth="10" strokeLinecap="round" />
+      <path d="M340 142 C355 96, 385 96, 398 142" fill="none" stroke="#F3ECDC" strokeWidth="10" strokeLinecap="round" />
 
-      {/* tissue paper peeking over the back rim */}
-      <path
-        d="M168 150 L208 116 L236 142 L264 112 L296 148 L300 154 L172 154 Z"
-        fill="#F7EFDD"
-        opacity="0.95"
-      />
-
-      {/* kraft side gusset */}
+      {/* dark side gusset */}
       <polygon
-        points="150,168 92,134 92,464 150,498"
+        points="150,160 92,128 92,408 150,440"
         fill="url(#bag-side)"
-        stroke="rgba(74,20,40,0.12)"
+        stroke="rgba(0,0,0,0.35)"
         strokeWidth="1.2"
       />
-      <path d="M112 158 L112 478" stroke="rgba(74,20,40,0.10)" strokeWidth="2" />
-      <path d="M94 452 L148 482" stroke="rgba(74,20,40,0.12)" strokeWidth="2" />
+      <path d="M112 146 L112 424" stroke="rgba(255,255,255,0.07)" strokeWidth="2" />
 
       {/* dark opening (top face) */}
-      <polygon points="150,168 398,168 340,134 92,134" fill="url(#bag-mouth)" />
+      <polygon points="150,160 470,160 412,128 92,128" fill="url(#bag-mouth)" />
 
       {/* front face */}
       <path
-        d="M150 168 L398 168 L398 478 Q398 498 378 498 L170 498 Q150 498 150 478 Z"
-        fill="url(#bag-paper)"
-        stroke="rgba(74,20,40,0.10)"
+        d="M150 160 L470 160 L470 420 Q470 440 450 440 L170 440 Q150 440 150 420 Z"
+        fill="url(#bag-front)"
+        stroke="rgba(0,0,0,0.30)"
         strokeWidth="1.5"
       />
-      <path d="M150 168 L150 498" stroke="rgba(74,20,40,0.14)" strokeWidth="2" />
+      <path d="M150 160 L150 440" stroke="rgba(255,255,255,0.10)" strokeWidth="2" />
 
-      {/* folded front rim */}
-      <path d="M150 168 L398 168 L398 202 L150 202 Z" fill="url(#bag-rim)" />
-      <path d="M150 202 L398 202" stroke="rgba(74,20,40,0.12)" strokeWidth="1.5" />
+      {/* subtle gold chevrons at the right edge */}
+      <path d="M468 305 L428 348 L468 391" fill="none" stroke="#C6A15B" strokeWidth="4" opacity="0.30" />
+      <path d="M468 322 L442 348 L468 374" fill="none" stroke="#C6A15B" strokeWidth="3" opacity="0.20" />
 
-      {/* front ribbon handle + gold grommets */}
+      {/* front rope handle hanging in a U + dark eyelets */}
       <path
-        d="M198 214 C198 108, 350 108, 350 214"
+        d="M215 196 C215 288, 405 288, 405 196"
         fill="none"
-        stroke="#4A1428"
-        strokeWidth="13"
+        stroke="#F3ECDC"
+        strokeWidth="10"
         strokeLinecap="round"
       />
-      <circle cx="198" cy="216" r="7.5" fill="#C6A15B" stroke="#4A1428" strokeWidth="1.5" />
-      <circle cx="350" cy="216" r="7.5" fill="#C6A15B" stroke="#4A1428" strokeWidth="1.5" />
+      <circle cx="215" cy="194" r="7" fill="#140A0E" stroke="rgba(255,255,255,0.30)" strokeWidth="1" />
+      <circle cx="215" cy="194" r="2.6" fill="#F3ECDC" />
+      <circle cx="405" cy="194" r="7" fill="#140A0E" stroke="rgba(255,255,255,0.30)" strokeWidth="1" />
+      <circle cx="405" cy="194" r="2.6" fill="#F3ECDC" />
 
-      {/* printed emblem + shop logo */}
-      <circle cx="274" cy="302" r="35" fill="none" stroke="#4A1428" strokeWidth="2.2" />
-      <circle cx="274" cy="302" r="28" fill="none" stroke="#C6A15B" strokeWidth="1.2" />
+      {/* gold diamond emblem with R */}
+      <polygon
+        points="310,262 356,305 310,348 264,305"
+        fill="none"
+        stroke="#C6A15B"
+        strokeWidth="2.5"
+      />
+      <polygon
+        points="310,276 342,305 310,334 278,305"
+        fill="none"
+        stroke="#C6A15B"
+        strokeWidth="1.2"
+      />
       <text
-        x="274"
-        y="316"
+        x="310"
+        y="319"
         textAnchor="middle"
-        fill="#4A1428"
+        fill="#C6A15B"
         fontSize="36"
         fontWeight="600"
         style={{ fontFamily: "var(--font-cormorant), 'Cormorant Garamond', serif" }}
       >
         R
       </text>
+
+      {/* printed shop name + tagline + web address */}
       <text
-        x="278"
-        y="382"
+        x="314"
+        y="392"
         textAnchor="middle"
-        fill="#4A1428"
+        fill="#C6A15B"
         fontSize="34"
         fontWeight="600"
-        letterSpacing="8"
+        letterSpacing="7"
         style={{ fontFamily: "var(--font-cormorant), 'Cormorant Garamond', serif" }}
       >
         RUPVELLE
       </text>
-      <line x1="226" y1="398" x2="322" y2="398" stroke="#C6A15B" strokeWidth="2" />
       <text
-        x="277"
-        y="422"
+        x="312"
+        y="415"
         textAnchor="middle"
-        fill="#9A7B3F"
+        fill="#C6A15B"
         fontSize="11.5"
-        fontWeight="700"
+        fontWeight="600"
         letterSpacing="5"
         style={{ fontFamily: "var(--font-manrope), sans-serif" }}
       >
         WEAR YOUR GRACE
       </text>
-
-      {/* bottom fold line */}
-      <path d="M152 472 L396 472" stroke="rgba(74,20,40,0.10)" strokeWidth="2" />
+      <text
+        x="164"
+        y="431"
+        fill="#C6A15B"
+        fontSize="10.5"
+        fontWeight="600"
+        letterSpacing="1"
+        opacity="0.85"
+        style={{ fontFamily: "var(--font-manrope), sans-serif" }}
+      >
+        rupvelle.com
+      </text>
     </svg>
   );
 }
@@ -229,14 +236,14 @@ export default function BagIntro({ imageSrc, itemName, from, onDone }: BagIntroP
               ? { duration: 0.55, ease: "easeOut" }
               : { type: "spring", stiffness: 240, damping: 19 }
           }
-          className="relative w-[min(66vw,320px)] sm:w-[360px]"
+          className="relative w-[min(74vw,360px)] sm:w-[440px]"
         >
           <RupvelleBag />
           {/* invisible marker at the centre of the bag opening */}
           <div
             ref={mouthRef}
             aria-hidden="true"
-            className="absolute left-[57%] top-[28%] h-2 w-2 -translate-x-1/2"
+            className="absolute left-[54%] top-[31%] h-2 w-2 -translate-x-1/2"
           />
         </motion.div>
 
