@@ -22,6 +22,9 @@ export interface HeroSet {
   modelUrl: string;
   posterSrc: string;
   posterAlt: string;
+  /** Owner-supplied transparent model photo (falls back to posterSrc). */
+  photoSrc: string;
+  photoAlt: string;
   /** CSS gradient stops for the stage backdrop (light pastels). */
   bgFrom: string;
   bgTo: string;
@@ -44,6 +47,8 @@ export const HERO_SETS: HeroSet[] = [
     modelUrl: "/models/set-sky.glb",
     posterSrc: "/images/sky-poster.jpg",
     posterAlt: "Model wearing a sky-blue embroidered long kurta with ivory trousers against a pale blue backdrop",
+    photoSrc: "/images/models/model-1.png",
+    photoAlt: "Model wearing the Sky set — tailored black blazer, sky-wash denim jeans and a crisp white tee",
     bgFrom: "#D7E3EA",
     bgTo: "#B9CBD6",
     dot: "#7FA3B8",
@@ -62,6 +67,8 @@ export const HERO_SETS: HeroSet[] = [
     modelUrl: "/models/set-terracotta.glb",
     posterSrc: "/images/women-saree.jpg",
     posterAlt: "Model wearing a deep maroon silk saree with gold border in warm studio light",
+    photoSrc: "/images/models/model-2.png",
+    photoAlt: "Model wearing the Terracotta set — flowing terracotta maxi dress, handwoven sash and leather sandals",
     bgFrom: "#F5E3CE",
     bgTo: "#EBCDB0",
     dot: "#C47B4A",
@@ -80,6 +87,8 @@ export const HERO_SETS: HeroSet[] = [
     modelUrl: "/models/set-crimson.glb",
     posterSrc: "/images/women-gown-product.jpg",
     posterAlt: "Model wearing a crimson floor-length evening gown in a warm studio",
+    photoSrc: "/images/models/model-3.png",
+    photoAlt: "Model wearing the Crimson set — crimson satin gown with gold-frame clutch and heels",
     bgFrom: "#F7ECD9",
     bgTo: "#EAD9BE",
     dot: "#A31621",
@@ -98,6 +107,8 @@ export const HERO_SETS: HeroSet[] = [
     modelUrl: "/models/set-cocktail.glb",
     posterSrc: "/images/cocktail-poster.jpg",
     posterAlt: "Model wearing a deep-red cocktail midi dress holding a clutch against a blush studio backdrop",
+    photoSrc: "/images/models/model-4.png",
+    photoAlt: "Model wearing the Cocktail set — cocktail midi dress with evening clutch",
     bgFrom: "#F6DFDA",
     bgTo: "#EBC6C0",
     dot: "#8E2A3C",
@@ -116,6 +127,8 @@ export const HERO_SETS: HeroSet[] = [
     modelUrl: "/models/set-summer.glb",
     posterSrc: "/images/summer-poster.jpg",
     posterAlt: "Model wearing a floral summer dress and straw hat against a sage green backdrop",
+    photoSrc: "/images/models/model-5.png",
+    photoAlt: "Model wearing the Summer set — floral summer dress, straw sun hat and crossbody bag",
     bgFrom: "#E3EDDA",
     bgTo: "#CBDFC0",
     dot: "#7BA05B",
