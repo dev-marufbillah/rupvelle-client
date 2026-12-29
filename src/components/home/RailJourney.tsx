@@ -498,7 +498,7 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
         <div ref={pinRef} className="absolute inset-0">
           {/* giant word behind the featured garment */}
           <div
-            className="pointer-events-none absolute inset-x-0 top-[27%] z-[1] overflow-hidden text-center"
+            className="pointer-events-none absolute inset-x-0 top-[29%] z-[1] overflow-hidden text-center"
             aria-hidden="true"
           >
             <AnimatePresence mode="wait" initial={false}>
@@ -508,7 +508,7 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -60 }}
                 transition={{ duration: 0.45, ease: "easeOut" }}
-                className="block whitespace-nowrap font-sans text-[24vw] font-extrabold uppercase leading-none tracking-[-0.02em] text-[#A8DFBE]/30 md:text-[19vw] lg:text-[13.5rem]"
+                className="block whitespace-nowrap font-sans text-[25vw] font-extrabold uppercase leading-none tracking-[-0.02em] text-[#A8DFBE]/30 md:text-[20vw] lg:text-[16rem]"
               >
                 {stop.word}
               </motion.span>
@@ -564,7 +564,7 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
                         if (el) garmentEls.current.set(s.key, el);
                         else garmentEls.current.delete(s.key);
                       }}
-                      className="relative h-[44svh] max-h-[560px] sm:h-[56svh]"
+                      className="relative h-[50svh] max-h-[600px] sm:h-[62svh]"
                       style={{
                         aspectRatio: String(GARMENT_ASPECT[s.garment] ?? 0.6),
                       }}
@@ -619,35 +619,8 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
             <ChevronRight className="h-5 w-5" aria-hidden="true" />
           </button>
 
-          {/* colour swatches — vertical, right edge (video) */}
-          <div
-            className="absolute right-4 top-[33%] z-20 flex flex-col gap-3 sm:right-10"
-            role="radiogroup"
-            aria-label={"Colour — " + (stop.colors[colorIdx]?.name ?? "")}
-          >
-            {stop.colors.map((c, ci) => (
-              <button
-                key={c.name}
-                type="button"
-                role="radio"
-                aria-checked={ci === colorIdx}
-                aria-label={c.name}
-                onClick={() =>
-                  setColorByStop((prev) => ({ ...prev, [stop.key]: ci }))
-                }
-                className={
-                  "h-10 w-10 rounded-full border border-black/25 shadow-md transition sm:h-11 sm:w-11 " +
-                  (ci === colorIdx
-                    ? "scale-110 ring-2 ring-[#F7F3EA] ring-offset-2 ring-offset-[#0B2E21]"
-                    : "hover:scale-105")
-                }
-                style={{ backgroundColor: c.hex }}
-              />
-            ))}
-          </div>
-
-          {/* product info — bottom left (video) */}
-          <div className="absolute bottom-[7.25rem] left-5 z-20 sm:bottom-40 sm:left-10">
+          {/* product info — bottom-left column (reference frame) */}
+          <div className="absolute bottom-5 left-5 z-20 sm:bottom-8 sm:left-10">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={stop.key}
@@ -655,28 +628,48 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.35, ease: "easeOut" }}
-                className="w-[min(340px,72vw)] [text-shadow:0_2px_14px_rgba(0,0,0,0.6)]"
+                className="w-[min(340px,78vw)] [text-shadow:0_2px_14px_rgba(0,0,0,0.6)]"
               >
                 {stop.categoryLabel ? (
                   <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-[#C6A15B]">
                     {stop.categoryLabel}
                   </p>
                 ) : null}
-                <div className="flex items-baseline justify-between gap-4">
-                  <h2 className="font-sans text-[22px] font-bold leading-tight sm:text-[27px]">
-                    {stop.name}
-                  </h2>
-                  <p className="shrink-0 font-sans text-lg font-extrabold sm:text-xl">
-                    {formatBdt(stop.price)}
-                  </p>
-                </div>
+                <h2 className="font-sans text-[24px] font-bold leading-tight sm:text-[30px]">
+                  {stop.name}
+                </h2>
                 <p className="mt-1 text-[13px] leading-snug text-[#F7F3EA]/65">
                   {stop.descriptor}
                 </p>
-                <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.22em] text-[#C6A15B]">
-                  Demo preview
+                <p className="mt-1.5 font-sans text-xl font-extrabold">
+                  {formatBdt(stop.price)}
                 </p>
-                <div className="mt-3.5 flex flex-wrap gap-2" role="radiogroup" aria-label="Size">
+                <div
+                  className="mt-3 flex items-center gap-2.5"
+                  role="radiogroup"
+                  aria-label={"Colour — " + (stop.colors[colorIdx]?.name ?? "")}
+                >
+                  {stop.colors.map((c, ci) => (
+                    <button
+                      key={c.name}
+                      type="button"
+                      role="radio"
+                      aria-checked={ci === colorIdx}
+                      aria-label={c.name}
+                      onClick={() =>
+                        setColorByStop((prev) => ({ ...prev, [stop.key]: ci }))
+                      }
+                      className={
+                        "h-8 w-8 rounded-full border border-black/25 shadow-md transition " +
+                        (ci === colorIdx
+                          ? "scale-110 ring-2 ring-[#F7F3EA] ring-offset-2 ring-offset-[#0B2E21]"
+                          : "hover:scale-105")
+                      }
+                      style={{ backgroundColor: c.hex }}
+                    />
+                  ))}
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Size">
                   {stop.sizes.map((s) => (
                     <button
                       key={s}
@@ -695,21 +688,19 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
                     </button>
                   ))}
                 </div>
+                <button
+                  type="button"
+                  onClick={handleAdd}
+                  className={
+                    "mt-4 w-[290px] max-w-full rounded-full bg-[#7A1E2B] py-3.5 text-[15px] font-semibold text-[#F7F3EA] shadow-xl shadow-black/40 transition hover:bg-[#93253A] active:scale-[0.99] " +
+                    (bagPop ? "pointer-events-none opacity-70" : "")
+                  }
+                >
+                  Add to bag
+                </button>
               </motion.div>
             </AnimatePresence>
           </div>
-
-          {/* add to bag — wide maroon pill along the bottom (video) */}
-          <button
-            type="button"
-            onClick={handleAdd}
-            className={
-              "absolute bottom-5 left-5 right-5 z-20 rounded-full bg-[#7A1E2B] py-4 text-[15px] font-semibold text-[#F7F3EA] shadow-xl shadow-black/40 transition hover:bg-[#93253A] active:scale-[0.99] sm:left-10 sm:right-10 " +
-              (bagPop ? "pointer-events-none opacity-70" : "")
-            }
-          >
-            Add to bag
-          </button>
         </div>
 
         {/* top bar: owner logo left, links + bag right (video) */}
