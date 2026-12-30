@@ -36,6 +36,26 @@ const HANGER_W: Record<string, number> = {
   "m-polo": 0.9,
 };
 
+/** Garment cutout aspect ratios (width / height). */
+const GARMENT_ASPECT: Record<string, number> = {
+  dress: 720 / 1471,
+  skirt: 720 / 1307,
+  shirt: 720 / 1042,
+  jacket: 720 / 1100,
+  slip: 720 / 2424,
+  top: 720 / 1177,
+  "w-kurti": 720 / 1361,
+  "w-gown": 720 / 1418,
+  "w-blouse": 720 / 940,
+  "w-blazer": 720 / 898,
+  "w-skirt": 720 / 861,
+  "m-panjabi": 720 / 1243,
+  "m-kurta": 720 / 1262,
+  "m-shirt": 720 / 940,
+  "m-blazer": 720 / 966,
+  "m-polo": 720 / 871,
+};
+
 function HangerSvg({
   className = "",
   style,
@@ -87,16 +107,26 @@ export default function RailCollection() {
           className="object-cover opacity-70"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[#0B2E21]/75 via-[#0B2E21]/35 to-[#0B2E21]/90" />
+        {/* seam blends: solid green pockets so hero hands over invisibly
+            and the finale melts into the section below */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-[2] h-72 bg-gradient-to-b from-[#0B2E21] via-[#0B2E21]/50 to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-52 bg-gradient-to-t from-[#0B2E21] via-[#0B2E21]/45 to-transparent"
+        />
       </div>
 
       {collections.map((col, ci) => (
-        <div key={col.id} className="relative z-[3] px-[6vw] pt-16 first:pt-14">
+        <div key={col.id} className="relative z-[3] px-[6vw] pt-20 first-of-type:pt-24 sm:first-of-type:pt-28">
           {/* collection heading */}
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h3 className="font-display text-2xl font-semibold text-white sm:text-3xl">
               {col.label}
               <span className="ml-3 align-middle text-[11px] font-bold uppercase tracking-[0.2em] text-[#F7F3EA]/50">
-                {col.stops.length} pieces · Demo
+                {col.stops.length} pieces
               </span>
             </h3>
             <button
@@ -139,14 +169,20 @@ export default function RailCollection() {
                       }
                       className="group relative block w-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
                     >
-                      <div className="relative w-full">
+                      <div
+                        className="relative mx-auto"
+                        style={{
+                          width: `min(100%, 300px, calc(36svh * ${GARMENT_ASPECT[stop.garment] ?? 0.6}))`,
+                          aspectRatio: String(GARMENT_ASPECT[stop.garment] ?? 0.6),
+                        }}
+                      >
                         <HangerSvg
                           className="absolute bottom-full left-1/2 z-0 mb-[-10px] max-w-none -translate-x-1/2"
                           style={{
                             width: `${(HANGER_W[stop.garment] ?? 0.94) * 100}%`,
                           }}
                         />
-                        <div className="relative z-[1] h-[32svh] max-h-[380px] w-full sm:h-[38svh]">
+                        <div className="relative z-[1] h-full w-full">
                           <Image
                             src={railGarmentSrc(stop.garment, 0)}
                             alt={stop.product.imageAlt}

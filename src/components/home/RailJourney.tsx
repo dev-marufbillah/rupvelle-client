@@ -502,6 +502,8 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
           />
           <div className="absolute inset-0 bg-gradient-to-b from-[#0B2E21]/70 via-[#0B2E21]/25 to-[#0B2E21]/85" />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(4,24,17,0.45)_100%)]" />
+          {/* solid bottom edge so the seam into the finale is invisible */}
+          <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#0B2E21] via-[#0B2E21]/55 to-transparent" />
         </div>
 
         <div ref={pinRef} className="absolute inset-0">
