@@ -6,11 +6,12 @@
  */
 
 import Image from "next/image";
-import { COLLECTIONS } from "@/data/rail-stops";
 import { useShop } from "@/store/shop-context";
+import { useCatalog } from "@/store/catalog-context";
 
 export default function SiteFooter() {
   const { openInHero } = useShop();
+  const { collections } = useCatalog();
 
   return (
     <footer className="border-t border-white/10 bg-[#04180F] text-[#F7F3EA]">
@@ -25,8 +26,8 @@ export default function SiteFooter() {
           />
           <p className="mt-5 max-w-xs text-sm leading-relaxed text-[#F7F3EA]/55">
             Graceful pieces, honestly priced — delivered anywhere in
-            Bangladesh. Demo preview: the live catalog, checkout and
-            accounts arrive with the server phase.
+            Bangladesh. Demo store: the bag checkout saves demo
+            Cash-on-Delivery orders, managed from the admin panel.
           </p>
         </div>
 
@@ -35,7 +36,7 @@ export default function SiteFooter() {
             Collections
           </h3>
           <ul className="mt-4 space-y-2.5">
-            {COLLECTIONS.map((c) => (
+            {collections.map((c) => (
               <li key={c.id}>
                 <button
                   type="button"
@@ -69,7 +70,7 @@ export default function SiteFooter() {
               </a>
             </li>
             <li>
-              <a href="#collections" className="text-sm font-semibold text-[#F7F3EA]/75 transition hover:text-white">
+              <a href="#collection" className="text-sm font-semibold text-[#F7F3EA]/75 transition hover:text-white">
                 Collections
               </a>
             </li>
@@ -90,7 +91,7 @@ export default function SiteFooter() {
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-6 py-5 text-[11px] font-semibold tracking-[0.14em] text-[#F7F3EA]/45 lg:px-12">
           <p>© 2026 RUPVELLE · RUPVELLE.COM</p>
-          <p>DEMO PREVIEW — NO REAL ORDERS YET</p>
+          <p>DEMO STORE — ORDERS SAVED ON THIS DEVICE</p>
         </div>
       </div>
     </footer>

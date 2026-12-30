@@ -5,8 +5,9 @@
  *
  * Honesty rules:
  *  - Works on DEMO products only (see src/data/demo-products.ts).
- *  - No order is ever created from this state; checkout stays disabled
- *    until the server API + MongoDB phase (Phase E) is live.
+ *  - Checkout creates a demo Cash-on-Delivery order saved locally
+ *    (src/lib/catalog.ts), manageable in /admin; real payments arrive
+ *    with the server API + MongoDB phase (Phase E).
  *  - Prices/stock correctness will be re-verified server-side later.
  */
 
@@ -23,6 +24,7 @@ import { DEMO_PRODUCTS } from "@/data/demo-products";
 import { HERO_SET_PRODUCTS } from "@/components/hero/hero-sets";
 import { ORBIT_PRODUCTS } from "@/components/hero/orbit-catalog";
 import { RAIL_PRODUCTS } from "@/data/rail-stops";
+import { CATALOG_EVENT, effectiveProducts, loadCatalog } from "@/lib/catalog";
 import type { DemoProduct } from "@/data/demo-products";
 
 export interface CartItem {
@@ -48,6 +50,7 @@ interface ShopContextValue {
   addToCart: (product: DemoProduct, size: string, color: string, qty?: number) => void;
   updateQty: (index: number, qty: number) => void;
   removeFromCart: (index: number) => void;
+  clearCart: () => void;
   toggleWishlist: (product: DemoProduct) => void;
   isWishlisted: (productId: string) => boolean;
 }
@@ -70,6 +73,18 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
+  const [catalogVersion, setCatalogVersion] = useState(0);
+
+  /* Re-price the bag when the admin edits the catalog. */
+  useEffect(() => {
+    const bump = () => setCatalogVersion((v) => v + 1);
+    window.addEventListener(CATALOG_EVENT, bump);
+    window.addEventListener("storage", bump);
+    return () => {
+      window.removeEventListener(CATALOG_EVENT, bump);
+      window.removeEventListener("storage", bump);
+    };
+  }, []);
   const [heroCategoryId, setHeroCategoryId] = useState("signature");
   const [heroFocus, setHeroFocus] = useState<{
     categoryId: string;
@@ -141,6 +156,10 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     setCartItems((prev) => prev.filter((_, i) => i !== index));
   }, []);
 
+  const clearCart = useCallback(() => {
+    setCartItems([]);
+  }, []);
+
   const toggleWishlist = useCallback((product: DemoProduct) => {
     setWishlist((prev) => {
       const exists = prev.includes(product.id);
@@ -159,10 +178,12 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   );
 
   const { cartCount, subtotalBdt } = useMemo(() => {
+    void catalogVersion; // re-price when the admin edits the catalog
     let count = 0;
     let total = 0;
     for (const item of cartItems) {
       const product =
+        effectiveProducts(loadCatalog()).find((p) => p.id === item.productId) ??
         DEMO_PRODUCTS.find((p) => p.id === item.productId) ??
         HERO_SET_PRODUCTS.find((p) => p.id === item.productId) ??
         ORBIT_PRODUCTS.find((p) => p.id === item.productId) ??
@@ -171,7 +192,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       if (product) total += product.priceBdt * item.qty;
     }
     return { cartCount: count, subtotalBdt: total };
-  }, [cartItems]);
+  }, [cartItems, catalogVersion]);
 
   const value: ShopContextValue = {
     cartItems,
@@ -187,6 +208,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     addToCart,
     updateQty,
     removeFromCart,
+    clearCart,
     toggleWishlist,
     isWishlisted,
   };

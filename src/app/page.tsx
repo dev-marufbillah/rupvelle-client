@@ -2,6 +2,7 @@ import HomeExperience from "@/components/home/HomeExperience";
 import HomeBelow from "@/components/home/HomeBelow";
 import BagPopup from "@/components/hero/BagPopup";
 import { ShopProvider } from "@/store/shop-context";
+import { CatalogProvider } from "@/store/catalog-context";
 
 /**
  * RUPVELLE homepage — reference-video rail hero (curtain entrance →
@@ -12,6 +13,7 @@ import { ShopProvider } from "@/store/shop-context";
  */
 export default function HomePage() {
   return (
+    <CatalogProvider>
     <ShopProvider>
       <div className="min-h-screen bg-[#0B2E21] text-[#F7F3EA]">
         <HomeExperience>
@@ -20,5 +22,6 @@ export default function HomePage() {
         <BagPopup />
       </div>
     </ShopProvider>
+    </CatalogProvider>
   );
 }

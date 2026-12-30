@@ -12,13 +12,10 @@
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Plus } from "lucide-react";
-import {
-  COLLECTIONS,
-  railGarmentSrc,
-  type RailStop,
-} from "@/data/rail-stops";
+import { railGarmentSrc, type RailStop } from "@/data/rail-stops";
 import { formatBdt } from "@/data/demo-products";
 import { useShop } from "@/store/shop-context";
+import { useCatalog } from "@/store/catalog-context";
 
 const HANGER_W: Record<string, number> = {
   dress: 0.96,
@@ -64,6 +61,7 @@ function HangerSvg({
 
 export default function RailCollection() {
   const { addToCart, setCartOpen, openInHero } = useShop();
+  const { collections } = useCatalog();
   const prefersReduced = useReducedMotion();
 
   const handleAdd = (stop: RailStop) => {
@@ -91,7 +89,7 @@ export default function RailCollection() {
         <div className="absolute inset-0 bg-gradient-to-b from-[#0B2E21]/75 via-[#0B2E21]/35 to-[#0B2E21]/90" />
       </div>
 
-      {COLLECTIONS.map((col, ci) => (
+      {collections.map((col, ci) => (
         <div key={col.id} className="relative z-[3] px-[6vw] pt-16 first:pt-14">
           {/* collection heading */}
           <div className="flex flex-wrap items-baseline justify-between gap-3">

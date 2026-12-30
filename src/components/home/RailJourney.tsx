@@ -25,10 +25,11 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ChevronLeft, ChevronRight, ShoppingBag } from "lucide-react";
-import { collectionById, railGarmentSrc } from "@/data/rail-stops";
+import { railGarmentSrc, type RailCollectionDef } from "@/data/rail-stops";
 import { formatBdt } from "@/data/demo-products";
 import type { DemoProduct } from "@/data/demo-products";
 import { useShop } from "@/store/shop-context";
+import { useCatalog } from "@/store/catalog-context";
 
 /** Garment cutout aspect ratios (width / height) for stable layout. */
 const GARMENT_ASPECT: Record<string, number> = {
@@ -84,8 +85,12 @@ interface HeroStop {
   categoryLabel?: string;
 }
 
-function stopsForCategory(categoryId: string): HeroStop[] {
-  const collection = collectionById(categoryId);
+function stopsForCategory(
+  categoryId: string,
+  collections: RailCollectionDef[],
+): HeroStop[] {
+  const collection =
+    collections.find((c) => c.id === categoryId) ?? collections[0]!;
   return collection.stops.map((s) => ({
     key: s.product.id,
     word: s.word,
@@ -280,6 +285,7 @@ function BagPop({
 export default function RailJourney({ introZoom = false }: { introZoom?: boolean }) {
   const { addToCart, cartCount, setCartOpen, heroCategoryId, heroFocus, openInHero } =
     useShop();
+  const { collections } = useCatalog();
   const prefersReduced = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
@@ -291,7 +297,10 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
   const garmentEls = useRef(new Map<string, HTMLDivElement>());
   const handledNonceRef = useRef<number>(0);
 
-  const stops = useMemo(() => stopsForCategory(heroCategoryId), [heroCategoryId]);
+  const stops = useMemo(
+    () => stopsForCategory(heroCategoryId, collections),
+    [heroCategoryId, collections],
+  );
   const [active, setActive] = useState(0);
   const [size, setSize] = useState("M");
   const [colorByStop, setColorByStop] = useState<Record<string, number>>({});
@@ -358,7 +367,7 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
       tween.kill();
       stRef.current = null;
     };
-  }, [heroCategoryId, prefersReduced, measure, syncFromProgress]);
+  }, [heroCategoryId, prefersReduced, measure, syncFromProgress, collections]);
 
   /* Reset featured index + size when the category changes. */
   useEffect(() => {
@@ -371,7 +380,7 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
   useEffect(() => {
     if (!heroFocus || heroFocus.nonce === handledNonceRef.current) return;
     handledNonceRef.current = heroFocus.nonce;
-    const targetStops = stopsForCategory(heroFocus.categoryId);
+    const targetStops = stopsForCategory(heroFocus.categoryId, collections);
     const found = heroFocus.productId
       ? targetStops.findIndex((s) => s.key === heroFocus.productId)
       : 0;
@@ -403,7 +412,7 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
       }),
     );
     return () => window.cancelAnimationFrame(raf);
-  }, [heroFocus, prefersReduced, measure]);
+  }, [heroFocus, prefersReduced, measure, collections]);
 
   const goTo = useCallback(
     (index: number) => {
@@ -462,7 +471,7 @@ export default function RailJourney({ introZoom = false }: { introZoom?: boolean
 
   useEffect(() => {
     if (prefersReduced) measure();
-  }, [prefersReduced, measure, heroCategoryId]);
+  }, [prefersReduced, measure, heroCategoryId, collections]);
 
   const hangerWidth = (s: HeroStop) =>
     `${(HANGER_W[s.garment] ?? 0.94) * 100}%`;

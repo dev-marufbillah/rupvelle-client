@@ -3,6 +3,7 @@ import HomeExperience from "@/components/home/HomeExperience";
 import HomeBelow from "@/components/home/HomeBelow";
 import BagPopup from "@/components/hero/BagPopup";
 import { ShopProvider } from "@/store/shop-context";
+import { CatalogProvider } from "@/store/catalog-context";
 
 export const metadata: Metadata = {
   title: "RUPVELLE — The Rail",
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
  */
 export default function HeroPage() {
   return (
+    <CatalogProvider>
     <ShopProvider>
       <div className="bg-[#0B2E21]">
         <HomeExperience>
@@ -24,5 +26,6 @@ export default function HeroPage() {
         <BagPopup />
       </div>
     </ShopProvider>
+    </CatalogProvider>
   );
 }
